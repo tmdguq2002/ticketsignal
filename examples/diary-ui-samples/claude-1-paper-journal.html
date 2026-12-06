@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>나의 일기 · ticket-signal — Paper Journal 샘플</title>
+<style>
+:root{
+  --paper:#f7f0e1; --paper-2:#efe5cf; --paper-3:#e6d8bb; --desk:#d9ccb2;
+  --ink:#27303f; --ink-soft:#4b5363; --pencil:#857a68; --faint:#b9ab90;
+  --rule:#c9d3dc; --margin:#d89a8c; --red:#a8402c; --blue:#2f5b8a; --green:#4d7051;
+  --serif:"Iowan Old Style","Palatino Linotype","AppleMyungjo","Nanum Myeongjo","NanumMyeongjo","Batang","BatangChe","Noto Serif KR",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --line:30px;
+  --shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 40px -22px rgba(60,40,10,.45),0 2px 6px rgba(60,40,10,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--sans); color:var(--ink); line-height:1.6; min-height:100vh;
+  background:
+    radial-gradient(1200px 600px at 10% -10%,rgba(255,255,255,.35),transparent 60%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.015) 0 2px,transparent 2px 7px),
+    var(--desk);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── Top bar ───────────────────────── */
+.top{max-width:1320px;margin:0 auto;padding:14px 20px 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:1.35rem;font-weight:700;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+.brand small{font-family:var(--sans);font-size:.78rem;font-weight:500;color:var(--pencil)}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;
+  background:var(--ink);color:var(--paper);font-size:.74rem;font-weight:600;letter-spacing:.02em;
+}
+.badge i{width:8px;height:8px;border-radius:50%;background:#e9b36b;box-shadow:0 0 0 2px rgba(233,179,107,.25)}
+.tabs{margin-left:auto;display:flex;background:var(--paper-2);border:1px solid var(--paper-3);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;padding:6px 14px;border-radius:7px;font-size:.88rem;color:var(--ink-soft)}
+.tabs button[aria-selected=true]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(60,40,10,.15)}
+
+/* ── Layout ───────────────────────── */
+.desk{max-width:1320px;margin:0 auto;padding:8px 20px 48px;display:grid;grid-template-columns:272px minmax(0,1fr) 300px;gap:22px;align-items:start}
+.desk.note-closed{grid-template-columns:272px minmax(0,1fr) 44px}
+
+/* ── Left: calendar + index ───────── */
+.side{position:sticky;top:12px;display:grid;gap:14px}
+.card{background:var(--paper);border-radius:6px 10px 10px 6px;box-shadow:var(--shadow);padding:16px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head h2{font-family:var(--serif);font-size:1.05rem;margin:0;font-weight:700}
+.icon-btn{border:1px solid transparent;background:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink-soft)}
+.icon-btn:hover{background:var(--paper-2);border-color:var(--paper-3)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal .dow{font-size:.68rem;color:var(--pencil);padding:2px 0 4px}
+.cal .dow:first-child{color:var(--red)}
+.day{position:relative;aspect-ratio:1;border:0;background:none;border-radius:50%;font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--ink);display:grid;place-items:center;transition:background .15s,opacity .2s}
+.day:hover{background:var(--paper-2)}
+.day.out{visibility:hidden}
+.day.sun{color:var(--red)}
+.day.future{color:var(--faint)}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--red)}
+.day.sel{background:var(--ink);color:var(--paper)}
+.day.dim{opacity:.25}
+.day .dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
+.day .dot b{width:4px;height:4px;border-radius:50%;background:var(--ink-soft)}
+.day.sel .dot b{background:var(--paper)!important}
+.k-show{background:var(--red)!important}.k-ticket{background:var(--blue)!important}.k-day{background:var(--green)!important}
+.legend{display:flex;gap:12px;margin-top:10px;font-size:.72rem;color:var(--pencil);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend b{width:7px;height:7px;border-radius:50%;display:inline-block}
+.streak{margin-top:10px;padding-top:10px;border-top:1px dashed var(--paper-3);font-size:.8rem;color:var(--ink-soft)}
+.streak strong{font-family:var(--serif);font-size:1.1rem;color:var(--red)}
+
+.search{position:relative}
+.search input{width:100%;padding:9px 12px 9px 32px;border:1px solid var(--paper-3);border-radius:8px;background:#fbf7ee;font-size:.88rem}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--pencil)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.chip{border:1px solid var(--paper-3);background:none;border-radius:999px;padding:3px 10px;font-size:.76rem;color:var(--ink-soft)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.index{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.index li button{width:100%;text-align:left;border:0;background:none;padding:8px 6px;border-radius:6px;display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:start}
+.index li button:hover{background:var(--paper-2)}
+.index li button[aria-current=true]{background:var(--paper-2);box-shadow:inset 3px 0 0 var(--red)}
+.index .d{font-family:var(--serif);font-size:.95rem;line-height:1.1;text-align:center;color:var(--ink-soft)}
+.index .d small{display:block;font-family:var(--sans);font-size:.64rem;color:var(--pencil)}
+.index .s{font-size:.82rem;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.index mark{background:#f2d98a;color:inherit;border-radius:2px;padding:0 1px}
+.empty{font-size:.82rem;color:var(--pencil);padding:10px 4px}
+
+/* ── Center: the page ─────────────── */
+.page{
+  position:relative;background:var(--paper);border-radius:4px 12px 12px 4px;box-shadow:var(--shadow);
+  padding:26px 34px 30px 64px;min-height:640px;
+}
+.page::before{ /* binding holes + margin line */
+  content:"";position:absolute;inset:0 auto 0 0;width:44px;border-right:1.5px solid var(--margin);
+  background:radial-gradient(circle at 20px 50%,var(--desk) 0 5px,transparent 6px) 0 18px/44px 64px repeat-y;
+  opacity:.9;border-radius:4px 0 0 4px;
+}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px;flex-wrap:wrap}
+.date-nav{display:flex;align-items:center;gap:6px}
+.date-title{font-family:var(--serif);margin:0;line-height:1.05}
+.date-title .big{font-size:2.4rem;font-weight:700;letter-spacing:-.02em}
+.date-title .sub{display:block;font-family:var(--sans);font-size:.8rem;color:var(--pencil);font-weight:500;margin-top:4px}
+.stamp{display:inline-block;transform:rotate(-6deg);border:2px solid var(--red);color:var(--red);font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:4px;letter-spacing:.08em;margin-left:8px;vertical-align:middle;opacity:.85}
+.head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:none;border-radius:8px;padding:7px 14px;font-size:.86rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:transform .1s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#1a212d}
+.btn.ghost{border-color:var(--paper-3);color:var(--ink-soft)}
+.btn.ghost:hover{background:var(--paper-2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.save-state{font-size:.76rem;color:var(--pencil);min-width:86px;text-align:right}
+.save-state.dirty{color:var(--red)}
+
+.tags-row{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.tag{font-size:.74rem;color:var(--blue);background:rgba(47,91,138,.08);border-radius:4px;padding:1px 7px}
+
+.sec{margin-top:18px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sec-h h3{font-family:var(--serif);font-size:1.05rem;margin:0;font-weight:700;display:flex;align-items:baseline;gap:8px}
+.sec-h h3 .n{font-family:var(--sans);font-size:.68rem;color:var(--red);font-weight:700;letter-spacing:.06em}
+.count{font-size:.7rem;color:var(--faint);font-variant-numeric:tabular-nums}
+.count.over{color:var(--red);font-weight:700}
+.ruled{
+  display:block;width:100%;border:0;resize:none;background:
+    linear-gradient(transparent calc(var(--line) - 1px),var(--rule) calc(var(--line) - 1px)) 0 0/100% var(--line) local;
+  line-height:var(--line);padding:0 2px;min-height:calc(var(--line) * 2);font-size:.98rem;color:var(--ink);overflow:hidden;
+}
+.ruled:focus{outline:none;background-color:rgba(255,255,255,.35)}
+.ruled::placeholder{color:var(--faint);font-style:italic}
+.ruled.summary{font-family:var(--serif);font-size:1.15rem;font-weight:600;min-height:var(--line)}
+.ruled.typing{caret-color:transparent}
+.ruled.typing::after{content:""}
+.todo{list-style:none;margin:6px 0 0;padding:0}
+.todo li{display:flex;align-items:center;gap:10px;min-height:var(--line);border-bottom:1px solid var(--rule)}
+.todo input[type=checkbox]{appearance:none;width:16px;height:16px;border:1.5px solid var(--ink-soft);border-radius:3px;margin:0;flex:none;display:grid;place-items:center;cursor:pointer;background:#fbf7ee}
+.todo input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+.todo input[type=checkbox]:checked::after{content:"";width:8px;height:4px;border:2px solid var(--paper);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.todo li.done span{text-decoration:line-through;text-decoration-color:var(--red);color:var(--pencil)}
+.todo span{flex:1;font-size:.95rem}
+.todo .x{border:0;background:none;color:var(--faint);font-size:1rem;opacity:0;transition:opacity .15s}
+.todo li:hover .x,.todo .x:focus{opacity:1}
+.todo-add{display:flex;gap:8px;margin-top:6px}
+.todo-add input{flex:1;border:0;border-bottom:1px dashed var(--faint);background:none;padding:4px 2px;font-size:.92rem}
+.todo-add input:focus{outline:none;border-bottom-color:var(--ink)}
+.page-foot{margin-top:26px;display:flex;justify-content:space-between;align-items:center;font-size:.74rem;color:var(--pencil);gap:10px;flex-wrap:wrap}
+.page-foot code{font-family:var(--mono);font-size:.72rem;background:var(--paper-2);padding:1px 5px;border-radius:3px}
+.blank-hint{margin:22px 0 4px;padding:14px 16px;border:1.5px dashed var(--paper-3);border-radius:8px;font-size:.88rem;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.blank-hint b{font-family:var(--serif)}
+.page.flip{animation:flip .35s ease}
+@keyframes flip{from{opacity:.2;transform:translateX(var(--dir,8px)) rotateY(4deg)}to{opacity:1;transform:none}}
+
+/* ── Right: AI margin note ─────────── */
+.note{position:sticky;top:12px}
+.note-inner{
+  background:#fdf6c9;background:linear-gradient(#fff7c7,#f9eeb3);
+  border-radius:2px;box-shadow:0 14px 26px -16px rgba(80,60,0,.55),0 1px 3px rgba(80,60,0,.15);
+  transform:rotate(.6deg);padding:0 0 12px;position:relative;
+}
+.note-inner::before{ /* tape */
+  content:"";position:absolute;top:-10px;left:50%;width:92px;height:22px;transform:translateX(-50%) rotate(-3deg);
+  background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.04);box-shadow:0 1px 2px rgba(0,0,0,.06);
+}
+.note-top{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 6px}
+.note-top h2{font-family:var(--serif);font-size:.98rem;margin:0;display:flex;align-items:center;gap:6px}
+.note-top h2 small{font-family:var(--sans);font-size:.68rem;color:#8a7a3d;font-weight:500}
+.fold{border:0;background:rgba(0,0,0,.05);border-radius:6px;padding:3px 8px;font-size:.74rem;color:#6b5f2c}
+.chat{list-style:none;margin:0;padding:4px 14px;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{font-size:.86rem;line-height:1.5;max-width:94%}
+.msg.ai{font-family:var(--serif);color:#4a3f17}
+.msg.ai::before{content:"✎ ";color:#a08a2e}
+.msg.me{align-self:flex-end;background:rgba(255,255,255,.6);border-radius:10px 10px 2px 10px;padding:6px 10px;color:var(--ink)}
+.msg.sys{font-size:.76rem;color:#8a7a3d;text-align:center;align-self:center;font-style:italic}
+.thinking span{display:inline-block;width:5px;height:5px;border-radius:50%;background:#a08a2e;margin:0 1px;animation:b 1s infinite}
+.thinking span:nth-child(2){animation-delay:.15s}.thinking span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+.composer{padding:8px 14px 0;display:grid;gap:8px}
+.composer textarea{width:100%;min-height:64px;border:1px solid rgba(120,100,30,.25);background:rgba(255,255,255,.55);border-radius:8px;padding:8px 10px;font-size:.86rem;resize:vertical}
+.composer textarea:focus{outline:2px solid rgba(160,138,46,.5);outline-offset:0}
+.composer .row{display:flex;gap:6px;flex-wrap:wrap}
+.composer .btn{font-size:.8rem;padding:6px 10px;border-color:#6b5f2c;color:#4a3f17}
+.composer .btn.primary{background:#4a3f17;color:#fff7c7;border-color:#4a3f17}
+.note-meta{padding:8px 14px 0;font-size:.68rem;color:#8a7a3d;line-height:1.45}
+.note-tab{
+  display:none;writing-mode:vertical-rl;border:0;padding:14px 10px;border-radius:0 8px 8px 0;
+  background:linear-gradient(90deg,#f9eeb3,#fff7c7);color:#4a3f17;font-family:var(--serif);font-size:.9rem;font-weight:700;
+  box-shadow:0 8px 16px -10px rgba(80,60,0,.5);letter-spacing:.1em;
+}
+.desk.note-closed .note-inner{display:none}
+.desk.note-closed .note-tab{display:block}
+
+/* ── Modal ────────────────────────── */
+.scrim{position:fixed;inset:0;background:rgba(30,24,14,.45);display:grid;place-items:center;padding:16px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+.modal{background:var(--paper);border-radius:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);width:min(760px,100%);max-height:92vh;overflow:auto;padding:18px 20px;transform:translateY(10px) scale(.98);transition:transform .2s}
+.scrim.open .modal{transform:none}
+.modal h2{font-family:var(--serif);margin:0;font-size:1.2rem}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.modal p{margin:.3em 0;color:var(--ink-soft);font-size:.88rem}
+.modal.small{width:min(400px,100%)}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.universe{width:100%;height:auto;display:block;border-radius:10px;margin-top:8px;
+  background:radial-gradient(ellipse at 50% 40%,#2c3446,#161b26 70%);}
+.universe .link{stroke:rgba(247,240,225,.18);stroke-width:1}
+.universe .link.seq{stroke:rgba(233,179,107,.35);stroke-dasharray:3 4}
+.universe .node{cursor:pointer}
+.universe .node circle{transition:r .15s}
+.universe .node:hover circle,.universe .node:focus circle{stroke:#fff;stroke-width:2}
+.universe text{font-family:var(--sans);font-size:11px;fill:rgba(247,240,225,.8);pointer-events:none}
+.universe .tagnode text{fill:#e9b36b;font-weight:700}
+.u-legend{display:flex;gap:14px;font-size:.76rem;color:var(--ink-soft);margin-top:8px;flex-wrap:wrap}
+.u-peek{min-height:44px;margin-top:8px;padding:8px 12px;border-left:3px solid var(--red);background:var(--paper-2);font-size:.86rem;border-radius:0 6px 6px 0}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:999px;font-size:.86rem;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.kbd{font-family:var(--mono);font-size:.7rem;border:1px solid var(--paper-3);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fbf7ee}
+
+/* ── Responsive ───────────────────── */
+@media (max-width:1120px){
+  .desk,.desk.note-closed{grid-template-columns:248px minmax(0,1fr)}
+  .note{grid-column:2;position:static}
+  .note-inner{transform:none}
+  .desk.note-closed .note-tab{writing-mode:horizontal-tb;border-radius:8px;width:100%;padding:10px}
+}
+@media (max-width:760px){
+  .top{padding:12px 14px 4px}
+  .tabs{margin-left:0;width:100%}
+  .tabs button{flex:1}
+  .desk,.desk.note-closed{grid-template-columns:1fr;padding:6px 12px 40px;gap:14px}
+  .side{position:static}
+  .note{grid-column:1}
+  .side .card.index-card{display:none}
+  .side.show-index .card.index-card{display:block}
+  .page{padding:18px 16px 22px 40px}
+  .page::before{width:26px;background:radial-gradient(circle at 12px 50%,var(--desk) 0 4px,transparent 5px) 0 18px/26px 56px repeat-y}
+  .date-title .big{font-size:1.9rem}
+  .head-actions{width:100%}
+  .head-actions .save-state{margin-left:auto}
+  .mobile-only{display:inline-flex!important}
+}
+.mobile-only{display:none!important}
+@media (max-width:400px){
+  .brand small{display:none}
+  .date-title .big{font-size:1.6rem}
+  .btn{padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">나의 일기 <small>ticket-signal</small></div>
+  <span class="badge" title="이 샘플을 만든 작성자/모델"><i></i>Claude · 샘플 1 · Paper Journal</span>
+  <div class="tabs" role="tablist" aria-label="보기 전환">
+    <button role="tab" aria-selected="true" id="tab-diary">✍︎ 오늘의 페이지</button>
+    <button role="tab" aria-selected="false" id="tab-graph">✦ 노트 우주</button>
+  </div>
+</header>
+
+<main class="desk" id="desk">
+  <!-- Left: calendar & index -->
+  <aside class="side" id="side" aria-label="달력과 지난 일기">
+    <section class="card">
+      <div class="cal-head">
+        <button class="icon-btn" id="m-prev" aria-label="이전 달">‹</button>
+        <h2 id="m-title">2026년 11월</h2>
+        <button class="icon-btn" id="m-next" aria-label="다음 달">›</button>
+      </div>
+      <div class="cal" id="cal" role="grid"></div>
+      <div class="legend">
+        <span><b class="k-show"></b>공연</span>
+        <span><b class="k-ticket"></b>티켓팅</span>
+        <span><b class="k-day"></b>일상</span>
+      </div>
+      <div class="streak" id="streak"></div>
+    </section>
+    <section class="card index-card">
+      <label class="search">
+        <span class="sr">일기 검색</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="공연명, 장소, 느낌으로 찾기">
+      </label>
+      <div class="chips" id="chips" role="group" aria-label="분류 필터">
+        <button class="chip" data-k="all" aria-pressed="true">전체</button>
+        <button class="chip" data-k="show" aria-pressed="false">공연</button>
+        <button class="chip" data-k="ticket" aria-pressed="false">티켓팅</button>
+        <button class="chip" data-k="day" aria-pressed="false">일상</button>
+      </div>
+      <ul class="index" id="index"></ul>
+    </section>
+  </aside>
+
+  <!-- Center: one page per day -->
+  <article class="page" id="page" aria-live="polite">
+    <div class="page-head">
+      <div class="date-nav">
+        <button class="icon-btn" id="d-prev" aria-label="이전 날">‹</button>
+        <h1 class="date-title"><span class="big" id="d-big">11월 21일</span><span class="sub" id="d-sub">2026 · 토요일</span></h1>
+        <button class="icon-btn" id="d-next" aria-label="다음 날">›</button>
+      </div>
+      <div class="head-actions">
+        <button class="btn ghost mobile-only" id="show-index">지난 일기</button>
+        <button class="btn ghost" id="today-btn">오늘</button>
+        <span class="save-state" id="save-state">저장됨</span>
+        <button class="btn primary" id="save-btn">저장</button>
+      </div>
+    </div>
+    <div class="tags-row" id="tags"></div>
+    <div id="blank" class="blank-hint" hidden>
+      <span>아직 비어 있는 페이지예요. <b>여백 메모</b>에서 AI와 이야기하거나 바로 적어도 좋아요.</span>
+      <button class="btn ghost" id="direct-btn">직접 쓰기</button>
+    </div>
+    <div id="sections"></div>
+    <div class="page-foot">
+      <span>원본 <code id="path">Diary/2026-11-21.md</code> · diary/v1</span>
+      <span><span class="kbd">←</span> <span class="kbd">→</span> 날짜 이동 · <span class="kbd">⌘/Ctrl S</span> 저장</span>
+    </div>
+  </article>
+
+  <!-- Right: AI chat as a folding margin note -->
+  <aside class="note" aria-label="AI 여백 메모">
+    <button class="note-tab" id="note-open" aria-expanded="false">✎ AI 여백 메모 펼치기</button>
+    <div class="note-inner">
+      <div class="note-top">
+        <h2>✎ 여백 메모 <small>AI와 이야기하기</small></h2>
+        <button class="fold" id="note-close" aria-expanded="true">접기</button>
+      </div>
+      <ol class="chat" id="chat"></ol>
+      <div class="composer">
+        <label class="sr" for="say">AI에게 이야기하기</label>
+        <textarea id="say" placeholder="오늘 있었던 일을 편하게 말해 주세요. (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
+        <div class="row">
+          <button class="btn primary" id="send">보내기</button>
+          <button class="btn" id="draft">일기로 정리 ↘</button>
+        </div>
+      </div>
+      <p class="note-meta">대화와 이 날짜·직전 7일 일기, 당일 커밋·세션 제목만 AI에 보내요. 초안은 고친 뒤 저장해야 남아요.</p>
+    </div>
+  </aside>
+</main>
+
+<!-- Graph modal -->
+<div class="scrim" id="graph-scrim" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="g-title">
+    <div class="modal-head">
+      <h2 id="g-title">✦ 노트 우주</h2>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </div>
+    <p id="g-stat">노트 0개</p>
+    <svg class="universe" id="universe" viewBox="0 0 720 400" role="img" aria-label="일기와 태그 연결 그래프"></svg>
+    <div class="u-legend"><span>● 일기 노트</span><span style="color:#b07a28">◆ 태그</span><span>┄ 날짜 순서</span><span>점을 누르면 내용을 미리 보고, 두 번 누르면 그 날짜로 이동해요.</span></div>
+    <div class="u-peek" id="u-peek">별 하나를 골라 보세요.</div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="scrim" id="confirm-scrim" aria-hidden="true">
+  <div class="modal small" role="alertdialog" aria-modal="true" aria-labelledby="c-title">
+    <h2 id="c-title">이미 쓴 내용이 있어요</h2>
+    <p>AI 초안으로 바꾸면 지금 페이지의 글이 덮어써져요. 저장 전까지는 되돌릴 수 있어요.</p>
+    <div class="actions">
+      <button class="btn ghost" data-close>그대로 두기</button>
+      <button class="btn primary" id="c-ok">초안으로 바꾸기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const TODAY = '2026-11-21';
+const SECTIONS = [
+  {id:'summary', title:'한 줄 요약', ph:'오늘을 한 문장으로 남긴다면?'},
+  {id:'events', title:'있었던 일', ph:'시간 순서로, 장면 위주로 적어 보세요.'},
+  {id:'feelings', title:'감정', ph:'그때 어떤 기분이었나요?'},
+  {id:'lessons', title:'배운 점', ph:'다음에 기억하고 싶은 것'},
+  {id:'tomorrow', title:'내일 할 일'}
+];
+const LIMIT = 2300;
+const WD = ['일','월','화','수','목','금','토'];
+
+/* ── Mock vault ───────────────────── */
+const DB = {
+  '2026-10-28': {k:['day'], tags:['회고'], summary:'10월 마지막 수요일, 한 달 관람 기록을 정리했다.', events:'- 퇴근 후 카페에서 10월에 본 공연 4편 메모 정리\n- 티켓 북에 실물 티켓 붙이기', feelings:'정리하고 나니 한 달이 꽉 찬 느낌.', lessons:'관람 직후 3줄이라도 적어 두면 나중에 훨씬 생생하다.', tomorrow:[{t:'11월 예매 일정 캘린더에 옮기기',done:true}]},
+  '2026-11-02': {k:['ticket'], tags:['티켓팅','알림'], summary:'티켓시그널 알림 덕에 〈겨울 등대〉 취소표 잡음.', events:'- 07:42 취소표 알림 수신\n- 1분 만에 R석 1층 12열 결제 완료', feelings:'아침부터 심장이 뛰었다. 알림 켜 두길 잘했다.', lessons:'취소표는 출근 시간대에 자주 풀린다.', tomorrow:[{t:'결제 내역 확인',done:true},{t:'관람일 반차 신청',done:true}]},
+  '2026-11-05': {k:['day'], tags:['일상'], summary:'비 오는 목요일, 일찍 퇴근해서 푹 쉼.', events:'- 점심에 팀 회의 길어짐\n- 저녁엔 라면 끓여 먹고 다큐 한 편', feelings:'몸이 무거웠지만 쉬고 나니 괜찮아짐.', lessons:'쉬는 것도 일정에 넣어야 지켜진다.', tomorrow:[{t:'우산 회사에 두고 오기 금지',done:false}]},
+  '2026-11-08': {k:['show'], tags:['연극','대학로'], summary:'대학로 소극장에서 연극 〈두 번째 봄〉 관람.', events:'- 15:00 낮공, 2열 중앙\n- 커튼콜 후 배우 사인회 짧게 참여\n- 혜화역 근처 칼국수', feelings:'객석이 가까워서 배우 숨소리까지 들렸다. 마지막 장면에서 울컥.', lessons:'소극장은 앞열보다 3~4열이 시야가 편하다.', tomorrow:[{t:'관람 후기 짧게 올리기',done:true}]},
+  '2026-11-12': {k:['ticket','day'], tags:['티켓팅','연말'], summary:'연말 콘서트 1차 예매 실패, 2차를 기약했다.', events:'- 20:00 1차 오픈, 대기열 18,204번\n- 20:31 전석 매진 안내\n- 2차 오픈일(11/21) 알림 등록', feelings:'허탈했지만 생각보다 빨리 털었다.', lessons:'PC와 모바일 동시 접속은 오히려 대기열이 꼬인다.', tomorrow:[{t:'결제 수단 미리 등록',done:true},{t:'2차 예매 알림 확인',done:true}]},
+  '2026-11-15': {k:['show'], tags:['뮤지컬','겨울 등대'], summary:'드디어 뮤지컬 〈겨울 등대〉 관람, 넘버가 계속 맴돈다.', events:'- 19:30 공연, 1층 12열\n- 2막 등대 장면 무대 전환이 압권\n- 인터미션에 MD 키링 구매', feelings:'취소표로 잡은 자리라 더 각별했다. 공연 끝나고 한참 멍했다.', lessons:'오페라글라스 없이도 12열이면 충분.', tomorrow:[{t:'OST 음원 발매일 찾아보기',done:false},{t:'재관람 회차 고민',done:false}]},
+  '2026-11-18': {k:['day'], tags:['일상','운동'], summary:'오랜만에 아침 러닝 5km.', events:'- 06:50 한강 러닝\n- 오후 업무 집중 잘 됨', feelings:'상쾌. 공연 보러 다닐 체력도 결국 운동에서 나온다.', lessons:'전날 밤 운동복 꺼내 두기 효과 있음.', tomorrow:[{t:'주 3회 러닝 유지',done:false}]},
+  '2026-11-20': {k:['ticket'], tags:['티켓팅','준비'], summary:'내일 2차 예매 대비 리허설까지 끝냈다.', events:'- 예매처 로그인 상태, 결제 카드 확인\n- 서버 시간 확인 사이트로 초 단위 맞춤', feelings:'준비를 다 하니 오히려 덜 떨린다.', lessons:'준비 체크리스트를 만들어 두면 다음에도 재사용 가능.', tomorrow:[{t:'09:50 PC 앞 대기',done:false},{t:'좌석 우선순위: 2층 정면 > 3층 사이드',done:false}]},
+  '2026-11-21': {k:['ticket','show'], tags:[], summary:'', events:'', feelings:'', lessons:'', tomorrow:[], fresh:true,
+    chat:[
+      {r:'ai', t:'오늘 하루 어땠어요? 가장 먼저 떠오르는 장면부터 들려주세요.'},
+      {r:'me', t:'오전에 연말 콘서트 2차 예매였어. 대기열 5,812번이었는데 결국 3층 사이드 잡았어!'},
+      {r:'ai', t:'1차 때 18,000번대였던 걸 생각하면 큰 차이네요. 자리를 확정한 순간 어떤 기분이었어요? 오후엔 뭘 했는지도 궁금해요.'}
+    ]}
+};
+const DRAFTS = {
+  '2026-11-21': {
+    summary:'연말 콘서트 2차 예매 성공 — 대기열 5,812번에서 3층 사이드 확보.',
+    events:'- 10:00 2차 예매 오픈, 대기열 5,812번\n- 10:07 좌석 선택 화면 진입, 2층은 이미 매진\n- 10:09 3층 사이드 B구역 결제 완료\n- 오후엔 성수에서 친구와 전시 관람',
+    feelings:'결제 완료 화면을 보는 순간 안도감이 제일 컸다. 1차 실패가 있어서 더 뿌듯했다.',
+    lessons:'어제 만든 준비 체크리스트가 그대로 통했다. 1순위 좌석이 없으면 망설이지 말고 2순위로 바로 넘어가기.',
+    tomorrow:[{t:'공연일(12/27) 반차 신청',done:false},{t:'친구에게 좌석 정보 공유',done:false},{t:'체크리스트를 노트로 정리',done:false}],
+    tags:['티켓팅','연말','성공']
+  }
+};
+const genericDraft = d => ({
+  summary:`${d.slice(5).replace('-','월 ')}일, 대화에서 나온 이야기를 정리했다.`,
+  events:'- 여백 메모에서 나눈 이야기 정리',
+  feelings:'말로 풀고 나니 생각보다 마음이 가벼워졌다.',
+  lessons:'짧게라도 매일 남기는 게 중요하다.',
+  tomorrow:[{t:'내일도 한 줄 남기기',done:false}], tags:['일상']
+});
+
+/* ── State ────────────────────────── */
+let cur = TODAY, view = TODAY.slice(0,7), filter = 'all', query = '', dirty = false, typingToken = 0;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse = d => { const [y,m,dd] = d.split('-').map(Number); return new Date(Date.UTC(y,m-1,dd)); };
+const fmt = dt => dt.toISOString().slice(0,10);
+const add = (d,n) => { const t = parse(d); t.setUTCDate(t.getUTCDate()+n); return fmt(t); };
+const entry = d => DB[d] || (DB[d] = {k:[], tags:[], summary:'', events:'', feelings:'', lessons:'', tomorrow:[], fresh:true});
+const written = d => DB[d] && (DB[d].summary || DB[d].events);
+const now = () => new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('show'), 2200); }
+
+/* ── Search / filter ──────────────── */
+function matches(d){
+  const e = DB[d]; if (!e || !written(d)) return false;
+  if (filter !== 'all' && !e.k.includes(filter)) return false;
+  if (!query) return true;
+  const hay = [e.summary,e.events,e.feelings,e.lessons,e.tags.join(' '),e.tomorrow.map(x=>x.t).join(' ')].join(' ').toLowerCase();
+  return hay.includes(query.toLowerCase());
+}
+const hl = s => { const safe = esc(s); if (!query) return safe; const q = esc(query).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); return safe.replace(new RegExp(q,'gi'), m => `<mark>${m}</mark>`); };
+
+/* ── Calendar ─────────────────────── */
+function renderCal(){
+  const [y,m] = view.split('-').map(Number);
+  $('#m-title').textContent = `${y}년 ${m}월`;
+  const first = new Date(Date.UTC(y,m-1,1)).getUTCDay();
+  const days = new Date(Date.UTC(y,m,0)).getUTCDate();
+  let h = WD.map(w=>`<div class="dow">${w}</div>`).join('');
+  for (let i=0;i<first;i++) h += '<span class="day out"></span>';
+  for (let dd=1; dd<=days; dd++){
+    const d = `${y}-${String(m).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+    const e = DB[d], has = written(d);
+    const cls = ['day'];
+    if ((first+dd-1)%7===0) cls.push('sun');
+    if (d > TODAY) cls.push('future');
+    if (d === TODAY) cls.push('today');
+    if (d === cur) cls.push('sel');
+    if ((query || filter!=='all') && !matches(d)) cls.push('dim');
+    const dots = has ? `<span class="dot">${e.k.slice(0,3).map(k=>`<b class="k-${k}"></b>`).join('')}</span>` : '';
+    h += `<button class="${cls.join(' ')}" data-d="${d}" ${d>TODAY?'disabled':''} aria-label="${m}월 ${dd}일${has?' · 일기 있음':''}" ${d===cur?'aria-current="date"':''}>${dd}${dots}</button>`;
+  }
+  $('#cal').innerHTML = h;
+  // streak: consecutive written days ending yesterday/today
+  let n = 0, d = written(TODAY) ? TODAY : add(TODAY,-1);
+  while (written(d)) { n++; d = add(d,-1); }
+  const monthCount = Object.keys(DB).filter(k=>k.startsWith(view) && written(k)).length;
+  $('#streak').innerHTML = `이번 달 <strong>${monthCount}</strong>쪽 · 연속 <strong>${n}</strong>일째 쓰는 중`;
+}
+
+function renderIndex(){
+  const list = Object.keys(DB).filter(matches).sort().reverse();
+  $('#index').innerHTML = list.length ? list.map(d => {
+    const t = parse(d);
+    return `<li><button data-d="${d}" ${d===cur?'aria-current="true"':''}><span class="d">${t.getUTCMonth()+1}.${t.getUTCDate()}<small>${WD[t.getUTCDay()]}요일</small></span><span class="s">${hl(DB[d].summary)}</span></button></li>`;
+  }).join('') : `<li class="empty">‘${esc(query)}’에 맞는 일기가 없어요.</li>`;
+}
+
+/* ── Page ─────────────────────────── */
+function autosize(el){ el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+function countLabel(v){ const n = [...v].length; return `<span class="count${n>LIMIT?' over':''}">${n.toLocaleString()} / 2,300자${n>LIMIT?' · 너무 깁니다':''}</span>`; }
+
+function renderPage(dir){
+  typingToken++; busy = false; $('#send').disabled = $('#draft').disabled = false;
+  const e = entry(cur), t = parse(cur);
+  $('#d-big').textContent = `${t.getUTCMonth()+1}월 ${t.getUTCDate()}일`;
+  $('#d-sub').innerHTML = `${t.getUTCFullYear()} · ${WD[t.getUTCDay()]}요일${cur===TODAY?'<span class="stamp">TODAY</span>':''}`;
+  $('#d-next').disabled = cur >= TODAY;
+  $('#path').textContent = `Diary/${cur}.md`;
+  $('#tags').innerHTML = e.tags.map(x=>`<span class="tag">#${esc(x)}</span>`).join('');
+  $('#blank').hidden = !!written(cur);
+  $('#sections').innerHTML = SECTIONS.map((s,i) => s.id==='tomorrow'
+    ? `<section class="sec"><div class="sec-h"><h3><span class="n">0${i+1}</span>${s.title}</h3><span class="count" id="todo-count"></span></div>
+        <ul class="todo" id="todo"></ul>
+        <form class="todo-add" id="todo-form"><label class="sr" for="todo-in">할 일 추가</label><input id="todo-in" placeholder="+ 할 일 추가 (Enter)" maxlength="40"></form></section>`
+    : `<section class="sec"><div class="sec-h"><h3><span class="n">0${i+1}</span><label for="f-${s.id}">${s.title}</label></h3><span id="c-${s.id}">${countLabel(e[s.id])}</span></div>
+        <textarea class="ruled ${s.id==='summary'?'summary':''}" id="f-${s.id}" data-k="${s.id}" rows="${s.id==='summary'?1:2}" placeholder="${s.ph}">${esc(e[s.id])}</textarea></section>`
+  ).join('');
+  document.querySelectorAll('.ruled').forEach(autosize);
+  renderTodo();
+  renderChat();
+  setDirty(false, e.saved);
+  const p = $('#page'); p.style.setProperty('--dir', (dir||0)*10+'px'); p.classList.remove('flip'); void p.offsetWidth; p.classList.add('flip');
+}
+function renderTodo(){
+  const e = entry(cur);
+  $('#todo').innerHTML = e.tomorrow.map((x,i)=>`<li class="${x.done?'done':''}"><input type="checkbox" id="td${i}" data-i="${i}" ${x.done?'checked':''}><span>${esc(x.t)}</span><button class="x" data-del="${i}" aria-label="${esc(x.t)} 삭제">✕</button></li>`).join('');
+  const done = e.tomorrow.filter(x=>x.done).length;
+  $('#todo-count').textContent = e.tomorrow.length ? `${done}/${e.tomorrow.length} 완료 · 최대 20개` : '최대 20개';
+}
+function setDirty(v, savedAt){
+  dirty = v; const s = $('#save-state');
+  s.classList.toggle('dirty', v);
+  s.textContent = v ? '● 저장 안 됨' : (savedAt ? `저장됨 · ${savedAt}` : (written(cur) ? '저장됨' : '빈 페이지'));
+}
+
+function go(d, dir){
+  if (d > TODAY) return;
+  if (dirty && !confirm('저장하지 않은 내용이 있어요. 다른 날짜로 넘어갈까요?')) return;
+  cur = d; view = d.slice(0,7);
+  renderCal(); renderIndex(); renderPage(dir);
+}
+
+/* ── Save ─────────────────────────── */
+function save(){
+  const e = entry(cur);
+  const over = SECTIONS.some(s => s.id!=='tomorrow' && [...e[s.id]].length > LIMIT);
+  if (over) { toast('너무 긴 항목을 줄여 주세요. 아직 저장되지 않았어요.'); return; }
+  const b = $('#save-btn'); b.disabled = true; $('#save-state').textContent = '저장 중…';
+  setTimeout(() => {
+    e.fresh = false; e.saved = now();
+    if (!e.k.length) e.k = ['day'];
+    b.disabled = false; setDirty(false, e.saved);
+    $('#blank').hidden = !!written(cur);
+    renderCal(); renderIndex();
+    toast(`${cur.slice(5).replace('-','월 ')}일 페이지를 저장했어요`);
+  }, 650);
+}
+
+/* ── AI margin note (simulated) ───── */
+const REPLIES = [
+  [/공연|뮤지컬|연극|콘서트|관람/, '그 공연에서 가장 오래 남는 장면 하나만 꼽는다면 뭐예요? 그때 객석 분위기도 함께 적어 두면 좋겠어요.'],
+  [/예매|티켓|대기열|취소표|매진/, '예매하는 동안 제일 긴장됐던 순간은 언제였어요? 다음 예매 때 바꾸고 싶은 점도 있나요?'],
+  [/피곤|힘들|지쳤|졸/, '많이 지친 하루였네요. 그래도 오늘 잠깐이라도 숨 돌린 순간이 있었다면 알려 주세요.'],
+  [/친구|같이|만났/, '누구와 함께였는지가 오늘을 특별하게 만든 것 같아요. 나눈 대화 중 기억에 남는 말이 있었나요?'],
+  [/./, '좋아요. 그 일이 있고 나서 마음은 어땠어요? 내일 이어서 하고 싶은 일도 있다면 말해 주세요.']
+];
+function renderChat(extra){
+  const e = entry(cur);
+  if (!e.chat) e.chat = [{r:'ai', t: cur===TODAY ? '오늘 하루 어땠어요? 가장 먼저 떠오르는 장면부터 들려주세요.' : `${parse(cur).getUTCMonth()+1}월 ${parse(cur).getUTCDate()}일은 어떤 하루였어요? 기억나는 것부터 편하게 적어 주세요.`}];
+  const userTurns = e.chat.filter(m=>m.r==='me').length;
+  $('#chat').innerHTML = e.chat.map(m=>`<li class="msg ${m.r}">${esc(m.t)}</li>`).join('')
+    + (userTurns >= 2 && !extra ? '<li class="msg sys">이야기가 충분히 모인 것 같아요. 더 말해도 되고, 일기로 정리해도 좋아요.</li>' : '')
+    + (extra || '');
+  const c = $('#chat'); c.scrollTop = c.scrollHeight;
+}
+let busy = false;
+function send(){
+  const box = $('#say'), text = box.value.trim();
+  if (!text || busy) return;
+  const e = entry(cur); e.chat.push({r:'me', t:text}); box.value = '';
+  busy = true; $('#send').disabled = $('#draft').disabled = true;
+  renderChat('<li class="msg sys thinking" aria-label="질문을 생각하고 있어요">질문을 생각하고 있어요 <span></span><span></span><span></span></li>');
+  const my = cur;
+  setTimeout(() => {
+    busy = false; $('#send').disabled = $('#draft').disabled = false;
+    const reply = REPLIES.find(([re]) => re.test(text))[1];
+    DB[my].chat.push({r:'ai', t:reply});
+    if (my === cur) renderChat();
+  }, 1100);
+}
+function requestDraft(){
+  if (busy) return;
+  if (written(cur) || dirty) { openModal('#confirm-scrim'); return; }
+  draft();
+}
+function draft(){
+  const d = cur, e = entry(d), src = DRAFTS[d] || genericDraft(d);
+  busy = true; $('#send').disabled = $('#draft').disabled = true;
+  renderChat('<li class="msg sys thinking">대화를 일기로 정리하고 있어요 <span></span><span></span><span></span></li>');
+  const token = ++typingToken;
+  setTimeout(async () => {
+    if (token !== typingToken) { busy=false; $('#send').disabled = $('#draft').disabled = false; return; }
+    e.tags = src.tags; $('#tags').innerHTML = e.tags.map(x=>`<span class="tag">#${esc(x)}</span>`).join('');
+    $('#blank').hidden = true;
+    for (const s of SECTIONS) {
+      if (s.id === 'tomorrow') continue;
+      const el = $('#f-'+s.id); if (!el) break;
+      el.value = ''; el.classList.add('typing'); el.scrollIntoView({block:'nearest', behavior:'smooth'});
+      const chars = [...src[s.id]];
+      for (let i=0; i<chars.length; i+=2) {
+        if (token !== typingToken) return;
+        el.value += chars.slice(i,i+2).join(''); autosize(el);
+        await new Promise(r => setTimeout(r, 16));
+      }
+      el.classList.remove('typing'); e[s.id] = el.value; $('#c-'+s.id).innerHTML = countLabel(el.value);
+    }
+    e.tomorrow = src.tomorrow.map(x=>({...x}));
+    for (let i=1; i<=e.tomorrow.length; i++){ if (token!==typingToken) return; const full = e.tomorrow; e.tomorrow = full.slice(0,i); renderTodo(); e.tomorrow = full; await new Promise(r=>setTimeout(r,180)); }
+    renderTodo();
+    busy = false; $('#send').disabled = $('#draft').disabled = false;
+    e.chat.push({r:'ai', t:'초안을 페이지에 옮겨 적었어요. 마음에 안 드는 문장은 고쳐 쓰고 저장해 주세요.'});
+    renderChat(); setDirty(true); toast('AI 초안이 채워졌어요 · 저장 전이에요');
+  }, 900);
+}
+
+/* ── Note fold ────────────────────── */
+function setNote(open){
+  $('#desk').classList.toggle('note-closed', !open);
+  $('#note-close').setAttribute('aria-expanded', open);
+  $('#note-open').setAttribute('aria-expanded', open);
+  if (open) setTimeout(()=>$('#say').focus(), 50);
+}
+
+/* ── Modals ───────────────────────── */
+let lastFocus = null;
+function openModal(sel){
+  lastFocus = document.activeElement;
+  const s = $(sel); s.classList.add('open'); s.setAttribute('aria-hidden','false');
+  setTimeout(()=> (s.querySelector('#c-ok') || s.querySelector('[data-close]')).focus(), 30);
+}
+function closeModal(s){
+  s.classList.remove('open'); s.setAttribute('aria-hidden','true');
+  if (s.id === 'graph-scrim') setTab(false);
+  if (lastFocus) lastFocus.focus();
+}
+
+/* ── Note universe ────────────────── */
+function drawUniverse(){
+  const notes = Object.keys(DB).filter(written).sort();
+  const tagSet = [...new Set(notes.flatMap(d => DB[d].tags))];
+  const W = 720, H = 400, cx = W/2, cy = H/2;
+  const pos = {};
+  notes.forEach((d,i) => { const a = i/notes.length*Math.PI*2 - Math.PI/2; const r = 150 + (i%2?18:-10); pos[d] = [cx + Math.cos(a)*r*1.45, cy + Math.sin(a)*r*.95]; });
+  tagSet.forEach((t,i) => { const a = i/tagSet.length*Math.PI*2 + .3; const r = 62 + (i%3)*16; pos['#'+t] = [cx + Math.cos(a)*r*1.5, cy + Math.sin(a)*r]; });
+  let links = '', linkCount = 0;
+  notes.forEach((d,i) => { if (i) { const [x1,y1]=pos[notes[i-1]], [x2,y2]=pos[d]; links += `<line class="link seq" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; linkCount++; }
+    DB[d].tags.forEach(t => { const [x1,y1]=pos[d], [x2,y2]=pos['#'+t]; links += `<line class="link" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; linkCount++; }); });
+  const color = d => DB[d].k.includes('show') ? '#e2725b' : DB[d].k.includes('ticket') ? '#7fa7d6' : '#93b48f';
+  const nodes = notes.map(d => { const [x,y] = pos[d], e = DB[d]; const r = 6 + Math.min(6, (e.events.length/40)|0);
+    return `<g class="node" tabindex="0" role="button" data-d="${d}" aria-label="${d} 일기"><circle cx="${x}" cy="${y}" r="${r}" fill="${color(d)}" ${d===cur?'stroke="#fff" stroke-width="2.5"':''}/><text x="${x}" y="${y+r+13}" text-anchor="middle">${d.slice(5).replace('-','.')}</text></g>`; }).join('');
+  const tags = tagSet.map(t => { const [x,y] = pos['#'+t];
+    return `<g class="tagnode"><rect x="${x-4}" y="${y-4}" width="8" height="8" transform="rotate(45 ${x} ${y})" fill="#e9b36b"/><text x="${x}" y="${y-9}" text-anchor="middle">#${esc(t)}</text></g>`; }).join('');
+  $('#universe').innerHTML = links + tags + nodes;
+  $('#g-stat').textContent = `노트 ${notes.length}개 · 태그 ${tagSet.length}개 · 연결 ${linkCount}개`;
+  $('#u-peek').textContent = '별 하나를 골라 보세요.';
+}
+function setTab(graph){
+  $('#tab-diary').setAttribute('aria-selected', !graph);
+  $('#tab-graph').setAttribute('aria-selected', graph);
+}
+
+/* ── Events ───────────────────────── */
+$('#cal').addEventListener('click', ev => { const b = ev.target.closest('[data-d]'); if (b) go(b.dataset.d, b.dataset.d < cur ? -1 : 1); });
+$('#index').addEventListener('click', ev => { const b = ev.target.closest('[data-d]'); if (b) { go(b.dataset.d, b.dataset.d < cur ? -1 : 1); $('#side').classList.remove('show-index'); } });
+$('#m-prev').onclick = () => { const [y,m] = view.split('-').map(Number); const t = new Date(Date.UTC(y,m-2,1)); view = fmt(t).slice(0,7); renderCal(); };
+$('#m-next').onclick = () => { const [y,m] = view.split('-').map(Number); const t = new Date(Date.UTC(y,m,1)); const v = fmt(t).slice(0,7); if (v <= TODAY.slice(0,7)) { view = v; renderCal(); } else toast('아직 오지 않은 달이에요'); };
+$('#d-prev').onclick = () => go(add(cur,-1), -1);
+$('#d-next').onclick = () => go(add(cur,1), 1);
+$('#today-btn').onclick = () => go(TODAY, 1);
+$('#show-index').onclick = () => { $('#side').classList.toggle('show-index'); $('#side').scrollIntoView({behavior:'smooth'}); };
+$('#q').addEventListener('input', ev => { query = ev.target.value.trim(); renderIndex(); renderCal(); });
+$('#chips').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; filter = c.dataset.k;
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x===c)); renderIndex(); renderCal(); });
+
+$('#sections').addEventListener('input', ev => {
+  const el = ev.target; if (!el.dataset.k) return;
+  if (el.classList.contains('typing')) return;
+  entry(cur)[el.dataset.k] = el.value; autosize(el);
+  $('#c-'+el.dataset.k).innerHTML = countLabel(el.value); setDirty(true);
+});
+$('#sections').addEventListener('change', ev => {
+  if (ev.target.type === 'checkbox') { const e = entry(cur); e.tomorrow[+ev.target.dataset.i].done = ev.target.checked; renderTodo(); setDirty(true); }
+});
+$('#sections').addEventListener('click', ev => {
+  const x = ev.target.closest('[data-del]'); if (!x) return;
+  entry(cur).tomorrow.splice(+x.dataset.del,1); renderTodo(); setDirty(true);
+});
+$('#sections').addEventListener('submit', ev => {
+  ev.preventDefault(); const inp = $('#todo-in'), v = inp.value.trim(), e = entry(cur);
+  if (!v) return; if (e.tomorrow.length >= 20) { toast('할 일은 20개까지 적을 수 있어요'); return; }
+  e.tomorrow.push({t:v, done:false}); inp.value = ''; renderTodo(); setDirty(true);
+});
+$('#save-btn').onclick = save;
+$('#direct-btn').onclick = () => { setNote(false); $('#blank').hidden = true; $('#f-summary').focus(); toast('직접 쓰기 모드 · AI 메모를 접었어요'); };
+$('#send').onclick = send;
+$('#draft').onclick = requestDraft;
+$('#say').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); } });
+$('#note-close').onclick = () => setNote(false);
+$('#note-open').onclick = () => setNote(true);
+$('#c-ok').onclick = () => { closeModal($('#confirm-scrim')); draft(); };
+$('#tab-graph').onclick = () => { setTab(true); drawUniverse(); openModal('#graph-scrim'); };
+$('#tab-diary').onclick = () => setTab(false);
+document.querySelectorAll('.scrim').forEach(s => {
+  s.addEventListener('click', ev => { if (ev.target === s || ev.target.closest('[data-close]')) closeModal(s); });
+});
+let peekTimer;
+$('#universe').addEventListener('click', ev => {
+  const g = ev.target.closest('.node'); if (!g) return; const d = g.dataset.d, e = DB[d];
+  $('#u-peek').innerHTML = `<b>${d}</b> · ${esc(e.summary)} <button class="btn ghost" style="margin-left:6px;padding:2px 8px;font-size:.76rem" data-open="${d}">이 날짜 열기</button>`;
+});
+$('#universe').addEventListener('dblclick', ev => { const g = ev.target.closest('.node'); if (g) { closeModal($('#graph-scrim')); go(g.dataset.d, 0); } });
+$('#universe').addEventListener('keydown', ev => { const g = ev.target.closest('.node'); if (g && (ev.key==='Enter'||ev.key===' ')) { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
+$('#u-peek').addEventListener('click', ev => { const b = ev.target.closest('[data-open]'); if (b) { closeModal($('#graph-scrim')); go(b.dataset.open, 0); } });
+
+document.addEventListener('keydown', ev => {
+  if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 's') { ev.preventDefault(); save(); return; }
+  if (ev.key === 'Escape') { const open = document.querySelector('.scrim.open'); if (open) closeModal(open); return; }
+  if (document.querySelector('.scrim.open')) return;
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (ev.key === 'ArrowLeft') go(add(cur,-1), -1);
+  if (ev.key === 'ArrowRight' && cur < TODAY) go(add(cur,1), 1);
+});
+window.addEventListener('beforeunload', ev => { if (dirty) { ev.preventDefault(); ev.returnValue = ''; } });
+
+renderCal(); renderIndex(); renderPage(0);
+})();
+</script>
+</body>
+</html>

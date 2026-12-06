@@ -1,0 +1,10 @@
+[Unit]
+Description=TicketSignal hourly email alerts
+
+[Timer]
+OnCalendar=*-*-* *:00:00 Asia/Seoul
+Persistent=true
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

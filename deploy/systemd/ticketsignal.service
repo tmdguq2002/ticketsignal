@@ -1,0 +1,17 @@
+[Unit]
+Description=TicketSignal web server
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ticketsignal
+EnvironmentFile=%h/.config/ticketsignal/server.env
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ExecStart=/usr/bin/node %h/ticketsignal/dist/node/http.js
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

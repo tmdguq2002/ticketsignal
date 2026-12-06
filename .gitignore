@@ -49,3 +49,13 @@ yarn-error.log*
 *.key
 *.p12
 *.pfx
+
+# Self-hosted runtime data
+/data/
+
+# Python operational tooling
+__pycache__/
+
+# Machine-specific combined Caddy configuration and baseline fingerprint
+/deploy/caddy/Caddyfile.ticket-signal.co.kr
+/deploy/caddy/Caddyfile.before.sha256

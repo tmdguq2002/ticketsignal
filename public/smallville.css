@@ -1,0 +1,63 @@
+:root{--panel:rgba(92,92,96,.92);--frame:#a9c4e6;--ink:#fff;--muted:#e3e6ec;--paper:#fff;--paper-ink:#1d1d1f;--accent:#ffd34d;--new:#ff6b6b}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#5fa548;color:var(--ink);font:15px/1.5 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden}
+#town{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;image-rendering:pixelated}
+#town.grabbing{cursor:grabbing}#town.over{cursor:pointer}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{position:fixed;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 14px;background:var(--panel);border:3px solid var(--frame);border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.title{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1 1 220px}
+h1{margin:0;font-size:20px;letter-spacing:.02em}
+.muted{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.days,.clock{display:flex;align-items:center;gap:6px}
+.days button,.clock button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:8px;min-width:34px;height:32px;cursor:pointer;padding:0 8px}
+.days button:hover,.clock button:hover{background:rgba(255,255,255,.24)}
+.days button:disabled{opacity:.35;cursor:default}
+select{background:#fff;color:var(--paper-ink);border:0;border-radius:8px;height:32px;padding:0 8px}
+#clock{font:600 16px ui-monospace,Menlo,Consolas,monospace;min-width:52px;text-align:center}
+.back{color:var(--accent);font-size:14px;white-space:nowrap}
+.building{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--paper);color:var(--paper-ink);border:3px solid var(--frame);border-radius:10px;padding:6px 14px;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap}
+.building::before{content:'🔨 ';}
+.side{position:fixed;right:10px;top:84px;bottom:10px;width:min(340px,calc(100vw - 20px));display:flex;flex-direction:column;background:var(--panel);border:3px solid var(--frame);border-radius:14px;overflow:hidden}
+.side.folded{bottom:auto}
+.fold{background:none;border:0;padding:10px 14px;text-align:left;font-weight:700;cursor:pointer;color:var(--ink)}
+.fold::after{content:' ▾';color:var(--muted)}.side.folded .fold::after{content:' ▸'}
+.side.folded .side-body{display:none}
+.side-body{overflow:auto;padding:0 14px 14px}
+.side h2{font-size:15px;margin:14px 0 6px}
+.summary{margin:0;background:var(--paper);color:var(--paper-ink);border-radius:8px;padding:8px 10px;font-size:14px}
+.summary:empty{display:none}
+#news{margin-top:10px;font-size:13px}
+#news strong{color:var(--accent)}
+.chip{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:999px;background:var(--new);color:#fff;font-size:12px}
+.chip.person{background:#4f8fdd}
+.scenes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.scenes button{width:100%;text-align:left;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 9px;cursor:pointer;color:var(--ink)}
+.scenes button:hover{background:rgba(255,255,255,.2)}
+.scenes li.now button{background:rgba(255,211,77,.25);border-color:var(--accent)}
+.scenes .when{font-size:12px;color:var(--muted)}
+.scenes .cap{display:block}
+.scenes:empty::after{content:'이날은 아직 장면이 없어요.';color:var(--muted);font-size:13px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;font-size:15px}
+.people{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:13px}
+.people button{background:none;border:0;padding:2px 0;cursor:pointer;color:var(--ink);text-align:left}
+.people button:hover{color:var(--accent)}
+.people .born{color:var(--muted)}
+.privacy p{font-size:13px;color:var(--muted)}
+.card{position:fixed;left:10px;bottom:10px;width:min(440px,calc(100vw - 20px));max-height:min(60vh,520px);overflow:auto;background:var(--panel);border:3px solid var(--frame);border-radius:14px;padding:12px 14px 14px}
+.card h3{margin:0 30px 6px 0;font-size:18px}
+.card .meta{font-size:13px;color:var(--muted);margin:0 0 8px}
+.card .dialog{background:var(--paper);color:var(--paper-ink);font:14px/1.6 ui-monospace,'D2Coding',Menlo,Consolas,monospace;padding:10px 12px;border-radius:4px;margin:8px 0;white-space:pre-wrap}
+.card ul{margin:6px 0;padding-left:18px;font-size:14px}
+.card button.link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline}
+.close{position:absolute;right:12px;top:8px;background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:var(--ink)}
+[hidden]{display:none!important}
+@media (max-width:760px){
+ .bar{top:6px;left:6px;right:6px;padding:6px 10px}
+ .side{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-height:42vh}
+ .side.folded{max-height:none;top:auto;bottom:6px}
+ .card{left:6px;right:6px;width:auto;bottom:6px;max-height:55vh;z-index:2}
+ .building{top:auto;bottom:calc(42vh + 14px)}
+ .back{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}

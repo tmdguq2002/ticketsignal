@@ -1,0 +1,18 @@
+ticket-signal.co.kr {
+	encode zstd gzip
+	request_body {
+		max_size 8KB
+	}
+	@private path /mcp /mcp/* /.env* /data/* /server/* /drizzle/* /scripts/*
+	respond @private 404
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:4174 {
+		header_up -Oai-Authenticated-User-Email
+		header_up -Cf-Connecting-Ip
+		header_up X-TicketSignal-Client-IP {remote_host}
+	}
+}
+
+www.ticket-signal.co.kr {
+	redir https://ticket-signal.co.kr{uri} 308
+}

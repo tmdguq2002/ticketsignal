@@ -1,0 +1,12 @@
+[Unit]
+Description=TicketSignal email alerts
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/ticketsignal
+EnvironmentFile=%h/.config/ticketsignal/server.env
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ExecStart=/usr/bin/flock -w 300 %h/.local/share/ticketsignal/maintenance.lock /usr/bin/node %h/ticketsignal/dist/node/admin.js alerts
+TimeoutStartSec=10min

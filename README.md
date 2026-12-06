@@ -67,7 +67,7 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 npm start -- --port 4173
 ```
 
-브라우저에서 **http://127.0.0.1:4173**을 연다. 마이그레이션 명령은 새 로컬 DB에 한 번 실행한다. `dist/server/.dev.vars`의 인증값은 기본 실행 시 비워 두며, 메일 모드는 `disabled`로 유지한다. `.env.example`은 설명용 템플릿이고 빌드 후 로컬 Worker가 읽는 파일은 `dist/server/.dev.vars`다. 재빌드하면 이 파일이 사라질 수 있으므로 필요 시 다시 복사한다. Windows에서는 WSL에서 위 명령을 실행할 수 있다.
+브라우저에서 **http://127.0.0.1:4173**을 연다. 마이그레이션 명령은 새 로컬 DB에 한 번 실행한다. `drizzle/0003_analytics.sql`, `drizzle/0004_business_analytics.sql`은 방문·이용 통계 테이블로, 미니 PC용 Node 런타임(`npm run build:node`, `npm run start:node`)에서만 쓰며 시작할 때 `drizzle/`의 모든 SQL이 자동 적용된다. 위 로컬 Worker 실행에는 필요하지 않다. `dist/server/.dev.vars`의 인증값은 기본 실행 시 비워 두며, 메일 모드는 `disabled`로 유지한다. `.env.example`은 설명용 템플릿이고 빌드 후 로컬 Worker가 읽는 파일은 `dist/server/.dev.vars`다. 재빌드하면 이 파일이 사라질 수 있으므로 필요 시 다시 복사한다. Windows에서는 WSL에서 위 명령을 실행할 수 있다.
 
 초기 데이터는 `server/initial-snapshot.json`의 2026-10-24 수집본이다. 조회 시 실제 오늘 기준 14일 필터를 적용하므로 시간이 지나면 목록이 줄거나 비어 있을 수 있다. 이는 과거 날짜를 현재 일정으로 꾸미지 않기 위한 동작이다. 고정 데이터 기반 필터·정렬·통합 검증은 `npm test`로 재현할 수 있다.
 
@@ -125,3 +125,21 @@ node tests/interest-http-check.mjs http://127.0.0.1:4173
 ## 실패한 예매처 자동 재시도
 
 매시 45분에 실패 예매처만 확인한다. 실패 후 최소 30분, 재실패 후 60분·120분을 기다린 다음 예약 실행에 재시도하며 최대 3회 후 다음 전체 수집까지 보류한다. 정상 예매처와 이전 정상 데이터는 유지한다. 05:45~06:15에는 재시도를 쉬어 오전 6시 전체 수집을 우선한다. 대상이 없으면 원본 사이트에 요청하지 않는다. [동작 규칙과 검증 범위](docs/source-retries.md).
+
+## 미니PC 자체 호스팅
+
+Cloudflare 없이 실행하는 Node.js + SQLite + 파일 저장 런타임을 제공한다.
+
+```bash
+npm ci
+npm run build:node
+npm run start:node
+# 별도 터미널에서 최신 데이터 수집 (메일 전송 없음)
+npm run admin:node -- refresh
+```
+
+기본 접속 주소는 `http://127.0.0.1:4174`다. 로컬 설정은 `.env.local`, 데이터는 `data/`에 보관한다. 기존 Sites 운영 DB를 자동으로 가져오지 않는다. `npm run test:node`로 HTTP 및 재시작 후 저장 검증을 수행한다. [단계별 배포 기록과 운영 제한](docs/mini-pc-deployment.md)을 참고한다.
+
+미니PC 상시 서비스, 예약 수집, 상태 확인 및 백업 복원 명령은 [운영 절차](docs/mini-pc-operations.md)를 참고한다.
+
+도메인 연결용 프록시 템플릿, 보안 점검 결과와 남은 네트워크 확인은 [외부 공개 준비](docs/public-deployment.md)에 정리했다.

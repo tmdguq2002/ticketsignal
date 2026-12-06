@@ -1,0 +1,12 @@
+[Unit]
+Description=TicketSignal health
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/ticketsignal
+EnvironmentFile=%h/.config/ticketsignal/server.env
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ExecStart=/usr/bin/python3 %h/ticketsignal/scripts/healthcheck.py
+TimeoutStartSec=10min

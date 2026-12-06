@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>티켓 일기 · 티켓시그널 — Claude sample 01</title>
+<style>
+  :root {
+    --paper: #f5f1e8;
+    --paper-2: #efe9dc;
+    --card: #fbf9f4;
+    --ink: #1f1d1a;
+    --ink-2: #3d3a35;
+    --muted: #756d61;
+    --faint: #a59d90;
+    --line: #e2dacb;
+    --line-2: #d4cab8;
+    --signal: #c0462a;
+    --signal-soft: #f3dfd6;
+    --indigo: #3d4c7c;
+    --indigo-soft: #e1e4ef;
+    --amber: #a8741f;
+    --amber-soft: #f2e6cf;
+    --sage: #557460;
+    --sage-soft: #dfe8e0;
+    --serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "Georgia", serif;
+    --sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "SFMono-Regular", "D2Coding", ui-monospace, monospace;
+    --radius: 14px;
+    --shadow: 0 1px 0 rgba(31, 29, 26, .04), 0 8px 24px -16px rgba(31, 29, 26, .25);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 100% -10%, rgba(192, 70, 42, .06), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(61, 76, 124, .06), transparent 60%),
+      var(--paper);
+    line-height: 1.55;
+    font-size: 15px;
+    min-height: 100vh;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Shell ---------- */
+  .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+
+  .nav {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column; gap: 28px;
+    padding: 28px 20px 22px;
+    border-right: 1px solid var(--line);
+    background: rgba(239, 233, 220, .55);
+    backdrop-filter: blur(6px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: var(--ink); color: var(--paper);
+  }
+  .brand-name { font-family: var(--serif); font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+  .brand-sub { display: block; font-size: 11.5px; color: var(--muted); font-family: var(--sans); font-weight: 500; letter-spacing: .02em; }
+
+  .nav-group { display: grid; gap: 2px; }
+  .nav-label { font-size: 11px; letter-spacing: .14em; color: var(--faint); text-transform: uppercase; margin: 0 10px 6px; font-weight: 600; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 10px;
+    border: 0; background: none; text-align: left; width: 100%;
+    color: var(--ink-2); font-size: 14.5px;
+    transition: background .15s, color .15s;
+  }
+  .nav-item svg { width: 18px; height: 18px; flex: none; opacity: .75; }
+  .nav-item:hover { background: rgba(31, 29, 26, .05); }
+  .nav-item[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); font-weight: 600; }
+  .nav-item[aria-current="page"] svg { opacity: 1; color: var(--signal); }
+  .nav-count { margin-left: auto; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .nav-count.hot { color: var(--signal); font-weight: 700; }
+
+  .nav-foot { margin-top: auto; font-size: 12px; color: var(--muted); display: grid; gap: 10px; }
+  .vault {
+    display: flex; gap: 8px; align-items: flex-start;
+    padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 12px;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.45; color: var(--ink-2);
+    word-break: break-all;
+  }
+  .vault-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); margin-top: 5px; flex: none; box-shadow: 0 0 0 3px var(--sage-soft); }
+
+  /* ---------- Main ---------- */
+  .main { min-width: 0; padding: 22px clamp(16px, 3vw, 40px) 64px; }
+
+  .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .menu-btn { display: none; border: 1px solid var(--line); background: var(--card); border-radius: 10px; width: 40px; height: 40px; place-items: center; }
+  .search {
+    flex: 1; max-width: 420px; position: relative;
+  }
+  .search input {
+    width: 100%; height: 40px; padding: 0 40px 0 38px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search input:focus { outline: none; border-color: var(--ink-2); box-shadow: 0 0 0 4px rgba(31,29,26,.06); }
+  .search svg { position: absolute; left: 13px; top: 50%; translate: 0 -50%; width: 16px; color: var(--muted); }
+  .search kbd {
+    position: absolute; right: 10px; top: 50%; translate: 0 -50%;
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px;
+  }
+  .sample-tag {
+    margin-left: auto;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .04em;
+    padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--line-2); color: var(--muted); background: var(--card);
+    white-space: nowrap;
+  }
+
+  .masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+  .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--signal); font-weight: 700; margin: 0 0 8px; }
+  .masthead h1 {
+    margin: 0; font-family: var(--serif); font-weight: 700;
+    font-size: clamp(28px, 4vw, 42px); line-height: 1.15; letter-spacing: -.02em;
+  }
+  .masthead h1 em { font-style: normal; color: var(--signal); }
+  .lede { margin: 10px 0 0; color: var(--muted); max-width: 52ch; }
+  .stats { display: flex; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); overflow: hidden; }
+  .stat { padding: 12px 18px; min-width: 92px; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat b { display: block; font-family: var(--serif); font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); }
+
+  .grid {
+    display: grid; gap: 22px;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+    grid-template-areas:
+      "month alerts"
+      "journey composer";
+    align-items: start;
+  }
+  .area-month { grid-area: month; }
+  .area-alerts { grid-area: alerts; }
+  .area-journey { grid-area: journey; }
+  .area-composer { grid-area: composer; position: sticky; top: 20px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 0; flex-wrap: wrap; }
+  .card-title { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+  .card-title small { font-family: var(--sans); font-weight: 500; font-size: 12.5px; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  .card-body { padding: 16px 20px 20px; }
+
+  .icon-btn {
+    width: 32px; height: 32px; display: inline-grid; place-items: center;
+    border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--ink-2);
+    transition: background .15s;
+  }
+  .icon-btn:hover { background: var(--paper-2); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .ghost-btn {
+    border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; color: var(--ink-2);
+  }
+  .ghost-btn:hover { background: var(--paper-2); }
+
+  /* ---------- Month overview ---------- */
+  .month-nav { display: flex; align-items: center; gap: 6px; }
+  .month-label { font-family: var(--serif); font-size: 15px; min-width: 104px; text-align: center; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 0 0 12px; padding: 0; list-style: none; }
+  .legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+  .t-interest { --c: var(--indigo); --cs: var(--indigo-soft); }
+  .t-presale  { --c: var(--amber); --cs: var(--amber-soft); }
+  .t-general  { --c: #8a5a14; --cs: var(--amber-soft); }
+  .t-booked   { --c: var(--sage); --cs: var(--sage-soft); }
+  .t-show     { --c: var(--signal); --cs: var(--signal-soft); }
+  .t-diary    { --c: var(--ink); --cs: #e6e1d6; }
+  .dot { background: var(--c); }
+
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-wd { font-size: 11.5px; text-align: center; color: var(--faint); padding: 2px 0 6px; font-weight: 600; }
+  .cal-wd:first-child { color: var(--signal); }
+  .cal-day {
+    position: relative; aspect-ratio: 1 / .78; min-height: 46px;
+    border: 1px solid transparent; border-radius: 10px; background: transparent;
+    padding: 6px 7px; text-align: left; display: flex; flex-direction: column; justify-content: space-between;
+    transition: background .15s, border-color .15s, transform .15s;
+  }
+  .cal-day:hover:not(:disabled) { background: var(--paper-2); }
+  .cal-day:disabled { cursor: default; }
+  .cal-day .n { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .cal-day.sun .n { color: var(--signal); }
+  .cal-day.out { opacity: .32; }
+  .cal-day.past .n { color: var(--muted); }
+  .cal-day.today { border-color: var(--ink); }
+  .cal-day.today .n { font-weight: 800; color: var(--ink); }
+  .cal-day.has { background: rgba(255,255,255,.55); border-color: var(--line); }
+  .cal-day.selected { background: var(--ink); border-color: var(--ink); }
+  .cal-day.selected .n { color: var(--paper); }
+  .cal-day.selected .dot { box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 2.5px rgba(255,255,255,.6); }
+  .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; }
+  .cal-dots .dot { width: 6px; height: 6px; }
+  .cal-hint { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; min-height: 1.4em; }
+
+  /* ---------- Alerts ---------- */
+  .alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .alert {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center;
+    padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff;
+    transition: border-color .15s, opacity .2s;
+  }
+  .alert.soon { border-color: rgba(192, 70, 42, .4); background: linear-gradient(90deg, rgba(192,70,42,.06), #fff 50%); }
+  .alert.muted { opacity: .55; }
+  .alert-title { font-weight: 600; font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .alert-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .countdown { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .alert.soon .countdown { color: var(--signal); font-weight: 700; }
+  .bell {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; color: var(--faint);
+    transition: all .15s;
+  }
+  .bell svg { width: 17px; height: 17px; }
+  .bell[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+  .bell:active { transform: scale(.94); }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none; }
+  .switch input { appearance: none; width: 30px; height: 18px; border-radius: 999px; background: var(--line-2); position: relative; margin: 0; cursor: pointer; transition: background .15s; }
+  .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .switch input:checked { background: var(--signal); }
+  .switch input:checked::after { transform: translateX(12px); }
+  .alerts-foot { font-size: 12px; color: var(--muted); margin: 12px 0 0; line-height: 1.5; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px;
+    background: var(--cs); color: var(--c); white-space: nowrap;
+  }
+  .site { font-size: 11.5px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; background: var(--card); white-space: nowrap; }
+
+  .poster {
+    --h: 200;
+    width: 44px; height: 58px; border-radius: 7px; flex: none;
+    background:
+      radial-gradient(circle at 30% 25%, hsl(var(--h) 70% 82% / .9), transparent 55%),
+      linear-gradient(160deg, hsl(var(--h) 45% 46%), hsl(calc(var(--h) + 40) 40% 22%));
+    display: grid; place-items: end start; padding: 5px 6px;
+    color: rgba(255,255,255,.92); font-family: var(--serif); font-weight: 700; font-size: 15px; line-height: 1;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.15), 0 4px 10px -6px rgba(0,0,0,.5);
+  }
+  .poster.sm { width: 36px; height: 48px; font-size: 13px; }
+
+  /* ---------- Journey ---------- */
+  .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    border: 1px solid var(--line); background: transparent; border-radius: 999px;
+    padding: 5px 12px; font-size: 13px; color: var(--ink-2);
+    transition: all .15s;
+  }
+  .chip:hover { border-color: var(--line-2); background: var(--paper-2); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .chip .c { opacity: .6; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .active-filter {
+    display: none; align-items: center; gap: 8px; margin: 0 0 14px; padding: 8px 12px;
+    background: var(--paper-2); border-radius: 10px; font-size: 13px;
+  }
+  .active-filter.on { display: flex; }
+  .active-filter button { margin-left: auto; }
+
+  .timeline { position: relative; list-style: none; margin: 0; padding: 0; }
+  .day-group { position: relative; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 0 18px; padding-bottom: 6px; }
+  .day-group::before {
+    content: ""; position: absolute; left: 92px; top: 0; bottom: 0; width: 1px; background: var(--line);
+  }
+  .day-group:last-child::before { bottom: 50%; }
+  .day-stamp { text-align: right; padding-top: 12px; }
+  .day-stamp b { display: block; font-family: var(--serif); font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .day-stamp span { font-size: 11.5px; color: var(--muted); }
+  .day-group.future .day-stamp b { color: var(--faint); }
+  .day-entries { list-style: none; margin: 0; padding: 0 0 0 22px; display: grid; gap: 8px; padding-top: 6px; padding-bottom: 12px; }
+
+  .entry { position: relative; }
+  .entry::before {
+    content: ""; position: absolute; left: -27px; top: 18px; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--c); z-index: 1;
+  }
+  .entry.done::before { background: var(--c); }
+  .entry-btn {
+    width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+    border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center;
+    transition: background .15s, border-color .15s;
+  }
+  .entry-btn:hover { background: #fff; border-color: var(--line); }
+  .entry[data-open="true"] .entry-btn { background: #fff; border-color: var(--line); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .entry-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .entry-top time { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .entry-title { font-weight: 600; font-size: 14.5px; margin-top: 2px; line-height: 1.4; }
+  .entry-text { font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
+  .entry.is-diary .entry-text { font-family: var(--serif); font-size: 15px; color: var(--ink); }
+  .entry.future .entry-btn { opacity: .78; }
+  .entry.future::before { border-style: dashed; }
+  .chev { width: 16px; height: 16px; color: var(--faint); transition: transform .2s; }
+  .entry[data-open="true"] .chev { transform: rotate(180deg); }
+  .entry-detail {
+    display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease;
+  }
+  .entry[data-open="true"] .entry-detail { grid-template-rows: 1fr; }
+  .entry-detail > div { overflow: hidden; }
+  .detail-inner {
+    border: 1px solid var(--line); border-top: 1px dashed var(--line); border-radius: 0 0 12px 12px; background: #fff;
+    padding: 12px 14px 14px; font-size: 13px; color: var(--ink-2); display: grid; gap: 8px;
+  }
+  .detail-inner dl { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 10px; margin: 0; }
+  .detail-inner dt { color: var(--muted); }
+  .detail-inner dd { margin: 0; }
+  .detail-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .entry.flash .entry-btn { animation: flash 1.4s ease; }
+  @keyframes flash { 0%, 40% { background: var(--amber-soft); border-color: var(--amber); } 100% { background: transparent; } }
+
+  .today-rule { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 0 18px; align-items: center; margin: 4px 0 10px; }
+  .today-rule span { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--signal); }
+  .today-rule i { height: 0; border-top: 1.5px solid var(--signal); position: relative; margin-left: -1px; }
+  .today-rule i::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--signal); }
+  .empty { padding: 36px 12px; text-align: center; color: var(--muted); font-size: 14px; }
+  .empty b { display: block; font-family: var(--serif); color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+
+  /* ---------- Composer ---------- */
+  .composer .card-body { display: grid; gap: 14px; }
+  .field { display: grid; gap: 6px; }
+  .field label, .field-label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .input, .select {
+    width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--ink-2); box-shadow: 0 0 0 4px rgba(31,29,26,.06); }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    border: 0; background: none; padding: 8px 10px; font-size: 13px; color: var(--muted); white-space: nowrap;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; position: relative;
+  }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+  .tab.filled::after { content: ""; position: absolute; top: 7px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--sage); }
+  .textarea {
+    width: 100%; min-height: 148px; resize: vertical; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
+    background:
+      repeating-linear-gradient(transparent 0 27px, rgba(31,29,26,.06) 27px 28px) 0 11px / 100% 28px local,
+      #fff;
+    font-family: var(--serif); font-size: 15px; line-height: 28px;
+  }
+  .composer-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); gap: 8px; }
+  .bytes { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .bytes.warn { color: var(--signal); font-weight: 700; }
+  .prompt-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .prompt-chips button { border: 1px dashed var(--line-2); background: transparent; border-radius: 8px; font-size: 12px; padding: 3px 8px; color: var(--ink-2); }
+  .prompt-chips button:hover { background: var(--paper-2); border-style: solid; }
+  .todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .todo-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-size: 14px; }
+  .todo-list li.done span { text-decoration: line-through; color: var(--faint); }
+  .todo-list li button { margin-left: auto; border: 0; background: none; color: var(--faint); font-size: 16px; line-height: 1; padding: 0 4px; }
+  .todo-list input[type="checkbox"] { accent-color: var(--sage); width: 16px; height: 16px; }
+  .todo-add { display: flex; gap: 6px; }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .btn { border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 600; border: 1px solid var(--line); background: var(--card); }
+  .btn:hover { background: var(--paper-2); }
+  .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .btn.primary:hover { background: #000; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .save-state { font-size: 12px; color: var(--muted); margin-right: auto; align-self: center; }
+
+  /* ---------- Modal / toast ---------- */
+  dialog {
+    border: 1px solid var(--line); border-radius: 16px; padding: 0; width: min(560px, calc(100vw - 32px));
+    background: var(--card); color: var(--ink); box-shadow: 0 30px 80px -30px rgba(0,0,0,.45);
+  }
+  dialog::backdrop { background: rgba(31, 29, 26, .35); backdrop-filter: blur(2px); }
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .dlg-head h3 { margin: 0; font-family: var(--serif); font-size: 17px; }
+  .dlg-head code { font-family: var(--mono); font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+  pre.md {
+    margin: 0; padding: 16px 18px; max-height: 60vh; overflow: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    white-space: pre-wrap; word-break: break-word; color: var(--ink-2);
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; translate: -50% 20px; opacity: 0; pointer-events: none;
+    background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 12px; font-size: 13.5px;
+    box-shadow: 0 12px 30px -12px rgba(0,0,0,.5); transition: all .25s ease; z-index: 50; max-width: calc(100vw - 32px);
+  }
+  .toast.show { translate: -50% 0; opacity: 1; }
+  .scrim { display: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1180px) {
+    .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "month" "alerts" "journey" "composer"; }
+    .area-composer { position: static; }
+  }
+  @media (min-width: 760px) and (max-width: 1180px) {
+    .grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "month alerts" "journey journey" "composer composer"; }
+  }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .nav {
+      position: fixed; z-index: 40; left: 0; top: 0; bottom: 0; width: 272px; height: auto;
+      background: var(--paper); transform: translateX(-100%); transition: transform .25s ease;
+      box-shadow: 20px 0 60px -30px rgba(0,0,0,.4);
+    }
+    body.nav-open .nav { transform: none; }
+    body.nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(31,29,26,.3); }
+    .menu-btn { display: inline-grid; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 14.5px; }
+    .search kbd { display: none; }
+    .sample-tag { font-size: 10px; padding: 3px 7px; }
+    .stats { width: 100%; }
+    .stat { flex: 1; min-width: 0; padding: 10px 12px; }
+    .stat b { font-size: 20px; }
+    .day-group, .today-rule { grid-template-columns: 46px minmax(0, 1fr); gap: 0 12px; }
+    .day-group::before { left: 58px; }
+    .day-stamp b { font-size: 18px; }
+    .day-entries { padding-left: 16px; }
+    .entry::before { left: -21px; }
+    .entry-btn { grid-template-columns: minmax(0, 1fr) auto; padding: 10px; }
+    .entry-btn .poster { display: none; }
+    .cal-day { min-height: 40px; padding: 4px 5px; }
+    .card-head, .card-body { padding-left: 14px; padding-right: 14px; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5Z"/><path d="M8 7h7M8 11h5"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 3v18"/><circle cx="6" cy="7" r="2" fill="currentColor"/><circle cx="6" cy="16" r="2" fill="currentColor"/><path d="M11 7h9M11 16h6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-graph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2"/><circle cx="16" cy="17" r="3"/><circle cx="6" cy="18" r="1.6"/><path d="M8.3 7.8 14 15M8.4 6.6 16 6M7 16.8l6-.3"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3Z"/><path d="M14 6v12" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="주 메뉴">
+    <a class="brand" href="#top">
+      <span class="brand-mark"><svg width="18" height="18"><use href="#i-ticket"/></svg></span>
+      <span class="brand-name">티켓시그널<span class="brand-sub">나의 티켓 일기</span></span>
+    </a>
+
+    <div class="nav-group">
+      <p class="nav-label">기록</p>
+      <button class="nav-item" aria-current="page" data-jump="journey"><svg><use href="#i-line"/></svg>티켓 여정<span class="nav-count" id="navJourney">0</span></button>
+      <button class="nav-item" data-jump="composer"><svg><use href="#i-book"/></svg>오늘의 일기<span class="nav-count" id="navToday">미작성</span></button>
+      <button class="nav-item" data-jump="month"><svg><use href="#i-cal"/></svg>월간 보기</button>
+      <button class="nav-item" data-jump="alerts"><svg><use href="#i-bell"/></svg>예매 알림<span class="nav-count hot" id="navAlerts">0</span></button>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-label">둘러보기</p>
+      <button class="nav-item" data-soon="노트 우주"><svg><use href="#i-graph"/></svg>노트 우주</button>
+      <button class="nav-item" data-soon="공연 목록"><svg><use href="#i-ticket"/></svg>14일 오픈 일정</button>
+      <button class="nav-item" data-soon="구독 설정"><svg><use href="#i-gear"/></svg>구독·키워드</button>
+    </div>
+
+    <div class="nav-foot">
+      <div class="vault"><span class="vault-dot" aria-hidden="true"></span><span>ObsidianVault/Diary<br><span style="color:var(--muted)">diary/v1 · 한국시간</span></span></div>
+      <span>관리자 로그인 · 검색 제외(noindex)</span>
+    </div>
+  </nav>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main" id="top">
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-controls="nav" aria-expanded="false"><svg width="20" height="20"><use href="#i-menu"/></svg></button>
+      <label class="search">
+        <span class="sr-only">공연·메모 검색</span>
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="search" type="search" placeholder="공연, 아티스트, 메모 검색" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <span class="sample-tag">Claude sample 01</span>
+    </div>
+
+    <header class="masthead">
+      <div>
+        <p class="eyebrow" id="todayLabel">—</p>
+        <h1>오픈 알림부터 커튼콜까지,<br><em>한 줄씩</em> 남기는 티켓 여정</h1>
+        <p class="lede">관심 등록, 선예매와 일반예매, 관람한 밤의 기록을 시간 순서대로 모았습니다. 잔잔하게 돌아보고, 다음 오픈은 놓치지 않도록.</p>
+      </div>
+      <div class="stats" aria-label="이번 달 요약">
+        <div class="stat"><b id="statShows">0</b><span>이번 달 관람</span></div>
+        <div class="stat"><b id="statBooked">0</b><span>예매 성공</span></div>
+        <div class="stat"><b id="statDiary">0</b><span>일기</span></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Month overview -->
+      <section class="card area-month" id="month" aria-labelledby="monthTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="monthTitle">월간 보기</h2>
+          <div class="month-nav">
+            <button class="icon-btn" id="prevMonth" aria-label="이전 달"><svg><use href="#i-left"/></svg></button>
+            <span class="month-label" id="monthLabel" aria-live="polite"></span>
+            <button class="icon-btn" id="nextMonth" aria-label="다음 달"><svg><use href="#i-right"/></svg></button>
+            <button class="ghost-btn" id="thisMonth">오늘</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="legend">
+            <li class="t-interest"><span class="dot"></span>관심 등록</li>
+            <li class="t-presale"><span class="dot"></span>선예매</li>
+            <li class="t-general"><span class="dot"></span>일반예매</li>
+            <li class="t-booked"><span class="dot"></span>예매 완료</li>
+            <li class="t-show"><span class="dot"></span>관람</li>
+            <li class="t-diary"><span class="dot"></span>일기</li>
+          </ul>
+          <div class="cal" id="cal" role="grid" aria-label="달력"></div>
+          <p class="cal-hint" id="calHint">날짜를 누르면 그날의 여정만 모아 봅니다.</p>
+        </div>
+      </section>
+
+      <!-- Upcoming alerts -->
+      <section class="card area-alerts" id="alerts" aria-labelledby="alertsTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="alertsTitle">다가오는 오픈 <small>14일 이내</small></h2>
+          <label class="switch"><input type="checkbox" id="soonOnly"> 72시간 이내만</label>
+        </div>
+        <div class="card-body">
+          <ul class="alerts" id="alertList"></ul>
+          <p class="alerts-foot">알림 메일은 오픈 24시간 전부터 매시간 확인해 보냅니다. 정확히 24시간 전 도착을 보장하지는 않아요.</p>
+        </div>
+      </section>
+
+      <!-- Journey -->
+      <section class="card area-journey" id="journey" aria-labelledby="journeyTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="journeyTitle">티켓 여정</h2>
+          <div class="toolbar" role="group" aria-label="여정 필터" id="filters"></div>
+        </div>
+        <div class="card-body">
+          <div class="active-filter" id="activeFilter"><span id="activeFilterText"></span><button class="ghost-btn" id="clearFilter">전체 보기</button></div>
+          <div id="timeline"></div>
+        </div>
+      </section>
+
+      <!-- Composer -->
+      <section class="card area-composer composer" id="composer" aria-labelledby="composerTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="composerTitle">일기 쓰기</h2>
+          <button class="ghost-btn" id="previewBtn">Markdown 미리보기</button>
+        </div>
+        <div class="card-body">
+          <div class="row2">
+            <div class="field">
+              <label for="noteDate">날짜</label>
+              <input class="input" type="date" id="noteDate">
+            </div>
+            <div class="field">
+              <label for="noteShow">연결할 공연</label>
+              <select class="select" id="noteShow"></select>
+            </div>
+          </div>
+
+          <div>
+            <div class="tabs" role="tablist" id="tabs" aria-label="일기 섹션"></div>
+          </div>
+
+          <div id="panel" role="tabpanel"></div>
+
+          <div class="actions">
+            <span class="save-state" id="saveState">초안은 이 브라우저에만 임시 보관돼요</span>
+            <button class="btn" id="clearBtn">비우기</button>
+            <button class="btn primary" id="saveBtn">저장</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="mdDialog" aria-labelledby="mdTitle">
+  <div class="dlg-head">
+    <div><h3 id="mdTitle">저장될 Markdown</h3><code id="mdPath"></code></div>
+    <button class="icon-btn" id="mdClose" aria-label="닫기"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <pre class="md" id="mdBody"></pre>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Helpers ---------- */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const MAX_BYTES = 7000;
+  const enc = new TextEncoder();
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const sameDay = (a, b) => ymd(a) === ymd(b);
+  const store = {
+    get(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sample: ignore */ } }
+  };
+
+  const NOW = new Date();
+  const TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+  const at = (days, h = 0, m = 0) => new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + days, h, m);
+
+  /* ---------- Mock data (fictional performances) ---------- */
+  const SHOWS = {
+    yunseul: { title: '윤슬 밴드 겨울 단독공연 〈물결의 온도〉', short: '윤슬 밴드', venue: '블루스퀘어 마스터카드홀', hue: 205, glyph: '윤' },
+    lighthouse: { title: '뮤지컬 〈등대지기〉', short: '등대지기', venue: '충무아트센터 대극장', hue: 28, glyph: '등' },
+    dawn: { title: '새벽편지 전국투어 — 서울', short: '새벽편지', venue: '올림픽공원 핸드볼경기장', hue: 268, glyph: '새' },
+    aurora: { title: '오로라 콰르텟 실내악 시리즈 Ⅳ', short: '오로라 콰르텟', venue: '롯데콘서트홀', hue: 160, glyph: '오' },
+    jazz: { title: '한겨울 재즈 나이트 2026', short: '한겨울 재즈', venue: '세종문화회관 M씨어터', hue: 340, glyph: '재' },
+    pine: { title: '연극 〈소나무 아래에서〉', short: '소나무 아래에서', venue: '대학로 예술극장 소극장', hue: 110, glyph: '소' }
+  };
+
+  const TYPES = {
+    interest: { label: '관심 등록', cls: 't-interest' },
+    presale: { label: '선예매', cls: 't-presale' },
+    general: { label: '일반예매', cls: 't-general' },
+    booked: { label: '예매 완료', cls: 't-booked' },
+    show: { label: '관람', cls: 't-show' },
+    diary: { label: '일기', cls: 't-diary' }
+  };
+
+  let uid = 0;
+  const E = (type, show, when, text, detail = {}) => ({ id: 'e' + (++uid), type, show, at: when, text, detail });
+
+  const entries = [
+    E('interest', 'yunseul', at(-24, 22, 14), '관심 키워드 "윤슬" 등록', { 출처: '이메일 구독 확인 완료', 키워드: '윤슬, 윤슬밴드' }),
+    E('presale', 'yunseul', at(-19, 20, 0), '팬클럽 선예매 오픈', { 예매처: 'NOL 티켓', 결과: '대기열 1,842번 → 입장', 메모: '20시 정각 새로고침 금지. 생각보다 빨리 들어감.' }),
+    E('booked', 'yunseul', at(-19, 20, 6), 'R석 2연석 확보', { 좌석: '2층 B구역 7열 14·15번', 예매처: 'NOL 티켓', 금액: '154,000원' }),
+    E('interest', 'lighthouse', at(-15, 9, 30), '관심 공연 저장', { 출처: '14일 오픈 일정에서 하트', 비고: '선예매·일반예매 일정이 따로 있음' }),
+    E('general', 'aurora', at(-12, 14, 0), '일반예매 참여', { 예매처: '멜론티켓', 결과: '합창석만 남음 — 보류' }),
+    E('booked', 'aurora', at(-11, 23, 50), '취소표로 1층 S석 확보', { 좌석: '1층 C블록 11열', 예매처: '멜론티켓', 메모: '밤 늦게 취소표가 풀린다는 걸 배움.' }),
+    E('show', 'aurora', at(-8, 19, 30), '관람 · 오로라 콰르텟', { 좌석: '1층 C블록 11열', 동행: '혼자', 러닝타임: '110분 (인터미션 15분)' }),
+    E('diary', 'aurora', at(-8, 23, 10), '2악장 피치카토에서 홀 전체가 숨을 죽였다. 혼자 와서 더 온전히 들었다.', { 섹션: '한 줄 요약 · 감정', 파일: 'Diary/' + ymd(at(-8)) + '.md' }),
+    E('presale', 'lighthouse', at(-6, 14, 0), '선예매 — 실패', { 예매처: '티켓링크', 결과: '매진 (14:03)', 메모: '결제 수단을 미리 등록해 둘 것.' }),
+    E('interest', 'jazz', at(-5, 11, 20), '관심 키워드 "재즈" 매칭 알림 수신', { 출처: '알림 메일', 상태: '오픈 일정 확인 대기' }),
+    E('show', 'yunseul', at(-3, 19, 30), '관람 · 윤슬 밴드', { 좌석: '2층 B구역 7열', 동행: '지윤', 셋리스트: '앵콜 3곡 포함 22곡' }),
+    E('diary', 'yunseul', at(-3, 23, 40), '앵콜 첫 소절에서 모두가 같이 숨을 멈췄다. 올해 가장 따뜻한 겨울밤.', { 섹션: '한 줄 요약 · 있었던 일 · 감정', 파일: 'Diary/' + ymd(at(-3)) + '.md' }),
+    E('interest', 'dawn', at(-1, 8, 5), '관심 키워드 "새벽편지" 등록', { 출처: '구독 설정 변경 — 이메일 재확인 완료' }),
+    E('presale', 'dawn', at(1, 20, 0), '팬클럽 선예매 오픈 예정', { 예매처: 'YES24', 준비: '팬클럽 인증 코드 확인' }),
+    E('general', 'lighthouse', at(2, 14, 0), '일반예매 오픈 예정', { 예매처: '티켓링크 · NOL 티켓', 준비: '선예매 실패 — 재도전' }),
+    E('general', 'jazz', at(4, 11, 0), '일반예매 오픈 예정', { 예매처: '멜론티켓' }),
+    E('general', 'dawn', at(6, 20, 0), '일반예매 오픈 예정', { 예매처: 'YES24 · NOL 티켓' }),
+    E('presale', 'pine', at(9, 14, 0), '조기예매 할인 오픈 예정', { 예매처: 'NOL 티켓', 비고: '20% 조기 할인' }),
+    E('show', 'lighthouse', at(17, 19, 30), '관람 예정 (예매 시)', { 비고: '일반예매 결과에 따라 결정' })
+  ];
+  entries.forEach(e => { if (e.type !== 'diary' && e.at > NOW) e.future = true; });
+
+  const alerts = entries
+    .filter(e => (e.type === 'presale' || e.type === 'general') && e.at > NOW && (e.at - NOW) <= 14 * 864e5)
+    .map(e => ({ id: e.id, entry: e, on: store.get('cs01-bell-' + e.id, true) }));
+
+  /* ---------- State ---------- */
+  const state = {
+    filter: 'all',
+    day: null,
+    query: '',
+    month: new Date(TODAY.getFullYear(), TODAY.getMonth(), 1),
+    open: new Set()
+  };
+
+  /* ---------- Masthead ---------- */
+  $('#todayLabel').textContent = `${TODAY.getFullYear()}년 ${TODAY.getMonth() + 1}월 ${TODAY.getDate()}일 ${WD[TODAY.getDay()]}요일`;
+
+  function renderStats() {
+    const inMonth = e => e.at.getFullYear() === TODAY.getFullYear() && e.at.getMonth() === TODAY.getMonth() && e.at <= NOW;
+    $('#statShows').textContent = entries.filter(e => e.type === 'show' && inMonth(e)).length;
+    $('#statBooked').textContent = entries.filter(e => e.type === 'booked').length;
+    $('#statDiary').textContent = entries.filter(e => e.type === 'diary').length;
+    $('#navJourney').textContent = entries.length;
+    $('#navAlerts').textContent = alerts.filter(a => a.on).length;
+    const wroteToday = entries.some(e => e.type === 'diary' && sameDay(e.at, TODAY));
+    $('#navToday').textContent = wroteToday ? '작성함' : '미작성';
+  }
+
+  /* ---------- Calendar ---------- */
+  function renderCalendar() {
+    const m = state.month;
+    $('#monthLabel').textContent = `${m.getFullYear()}. ${pad(m.getMonth() + 1)}`;
+    const cal = $('#cal');
+    const start = new Date(m.getFullYear(), m.getMonth(), 1 - m.getDay());
+    const byDay = new Map();
+    entries.forEach(e => {
+      const k = ymd(e.at);
+      if (!byDay.has(k)) byDay.set(k, []);
+      byDay.get(k).push(e);
+    });
+    let html = WD.map(w => `<div class="cal-wd" role="columnheader">${w}</div>`).join('');
+    const weeks = Math.ceil((m.getDay() + new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate()) / 7);
+    for (let i = 0; i < weeks * 7; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const k = ymd(d);
+      const list = byDay.get(k) || [];
+      const types = [...new Set(list.map(e => e.type))];
+      const cls = ['cal-day'];
+      if (d.getMonth() !== m.getMonth()) cls.push('out');
+      if (d.getDay() === 0) cls.push('sun');
+      if (d < TODAY) cls.push('past');
+      if (sameDay(d, TODAY)) cls.push('today');
+      if (list.length) cls.push('has');
+      if (state.day === k) cls.push('selected');
+      const label = `${d.getMonth() + 1}월 ${d.getDate()}일${list.length ? ', ' + list.map(e => TYPES[e.type].label).join(', ') : ''}`;
+      html += `<button class="${cls.join(' ')}" data-day="${k}" aria-label="${esc(label)}" ${list.length ? '' : 'disabled'} ${state.day === k ? 'aria-pressed="true"' : ''}>
+        <span class="n">${d.getDate()}</span>
+        <span class="cal-dots">${types.map(t => `<span class="dot ${TYPES[t].cls}"></span>`).join('')}</span>
+      </button>`;
+    }
+    cal.innerHTML = html;
+  }
+
+  $('#cal').addEventListener('click', ev => {
+    const b = ev.target.closest('.cal-day');
+    if (!b || b.disabled) return;
+    const k = b.dataset.day;
+    state.day = state.day === k ? null : k;
+    if (state.day) {
+      const d = new Date(k + 'T00:00');
+      const n = entries.filter(e => ymd(e.at) === k).length;
+      $('#calHint').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]}) — 기록 ${n}건을 여정에 표시했어요.`;
+    } else {
+      $('#calHint').textContent = '날짜를 누르면 그날의 여정만 모아 봅니다.';
+    }
+    renderCalendar();
+    renderTimeline();
+    if (state.day && window.matchMedia('(max-width: 1180px)').matches) $('#journey').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  const shiftMonth = n => { state.month = new Date(state.month.getFullYear(), state.month.getMonth() + n, 1); renderCalendar(); };
+  $('#prevMonth').onclick = () => shiftMonth(-1);
+  $('#nextMonth').onclick = () => shiftMonth(1);
+  $('#thisMonth').onclick = () => { state.month = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); renderCalendar(); };
+
+  /* ---------- Alerts ---------- */
+  function countdown(target) {
+    let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    const d = Math.floor(s / 86400); s -= d * 86400;
+    const h = Math.floor(s / 3600); s -= h * 3600;
+    const m = Math.floor(s / 60);
+    return d > 0 ? `D-${d} · ${pad(h)}:${pad(m)}` : `${pad(h)}시간 ${pad(m)}분 남음`;
+  }
+  function renderAlerts() {
+    const soonOnly = $('#soonOnly').checked;
+    const list = alerts
+      .filter(a => !soonOnly || a.entry.at - Date.now() <= 72 * 36e5)
+      .sort((a, b) => a.entry.at - b.entry.at);
+    const ul = $('#alertList');
+    if (!list.length) {
+      ul.innerHTML = `<li class="empty"><b>조용한 사흘</b>72시간 안에 열리는 관심 공연이 없어요.</li>`;
+      return;
+    }
+    ul.innerHTML = list.map(a => {
+      const e = a.entry, s = SHOWS[e.show];
+      const soon = e.at - Date.now() <= 72 * 36e5;
+      return `<li class="alert ${soon ? 'soon' : ''} ${a.on ? '' : 'muted'}">
+        <span class="poster sm" style="--h:${s.hue}" aria-hidden="true">${s.glyph}</span>
+        <div>
+          <div class="alert-title">${esc(s.title)}</div>
+          <div class="alert-meta">
+            <span class="pill ${TYPES[e.type].cls}">${TYPES[e.type].label}</span>
+            <span>${e.at.getMonth() + 1}/${e.at.getDate()} (${WD[e.at.getDay()]}) ${hm(e.at)}</span>
+          </div>
+          <div class="alert-meta"><span class="countdown" data-at="${e.at.getTime()}">${countdown(e.at)}</span>${(e.detail['예매처'] || '').split(' · ').filter(Boolean).map(x => `<span class="site">${esc(x)}</span>`).join('')}</div>
+        </div>
+        <button class="bell" data-bell="${a.id}" aria-pressed="${a.on}" aria-label="${esc(s.short)} 알림 ${a.on ? '끄기' : '켜기'}" title="${a.on ? '알림 받는 중' : '알림 꺼짐'}"><svg><use href="#i-bell"/></svg></button>
+      </li>`;
+    }).join('');
+  }
+  $('#alertList').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-bell]');
+    if (!b) return;
+    const a = alerts.find(x => x.id === b.dataset.bell);
+    a.on = !a.on;
+    store.set('cs01-bell-' + a.id, a.on);
+    renderAlerts(); renderStats();
+    toast(a.on ? `🔔 ${SHOWS[a.entry.show].short} 오픈 알림을 다시 받아요` : `${SHOWS[a.entry.show].short} 알림을 잠시 껐어요`);
+  });
+  $('#soonOnly').addEventListener('change', renderAlerts);
+  setInterval(() => {
+    document.querySelectorAll('.countdown[data-at]').forEach(el => { el.textContent = countdown(+el.dataset.at); });
+  }, 30000);
+
+  /* ---------- Timeline ---------- */
+  const FILTERS = [
+    { id: 'all', label: '전체', test: () => true },
+    { id: 'ticketing', label: '예매', test: e => ['presale', 'general', 'booked'].includes(e.type) },
+    { id: 'show', label: '관람', test: e => e.type === 'show' },
+    { id: 'diary', label: '일기', test: e => e.type === 'diary' },
+    { id: 'future', label: '예정', test: e => e.future }
+  ];
+  function renderFilters() {
+    $('#filters').innerHTML = FILTERS.map(f =>
+      `<button class="chip" data-filter="${f.id}" aria-pressed="${state.filter === f.id}">${f.label}<span class="c">${entries.filter(f.test).length}</span></button>`
+    ).join('');
+  }
+  $('#filters').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-filter]');
+    if (!b) return;
+    state.filter = b.dataset.filter;
+    renderFilters(); renderTimeline();
+  });
+
+  function matches(e) {
+    const f = FILTERS.find(x => x.id === state.filter);
+    if (!f.test(e)) return false;
+    if (state.day && ymd(e.at) !== state.day) return false;
+    if (state.query) {
+      const s = SHOWS[e.show];
+      const hay = [s.title, s.venue, e.text, ...Object.values(e.detail)].join(' ').toLowerCase();
+      if (!hay.includes(state.query)) return false;
+    }
+    return true;
+  }
+
+  function renderTimeline() {
+    const list = entries.filter(matches).sort((a, b) => a.at - b.at);
+    const af = $('#activeFilter');
+    const bits = [];
+    if (state.day) { const d = new Date(state.day + 'T00:00'); bits.push(`${d.getMonth() + 1}월 ${d.getDate()}일`); }
+    if (state.query) bits.push(`“${esc(state.query)}” 검색`);
+    af.classList.toggle('on', bits.length > 0);
+    $('#activeFilterText').innerHTML = bits.length ? `${bits.join(' · ')} — ${list.length}건` : '';
+
+    if (!list.length) {
+      $('#timeline').innerHTML = `<div class="empty"><b>아직 비어 있는 페이지</b>조건에 맞는 기록이 없어요. 필터를 바꾸거나 오늘의 일기를 남겨 보세요.</div>`;
+      return;
+    }
+    const groups = [];
+    list.forEach(e => {
+      const k = ymd(e.at);
+      const g = groups[groups.length - 1];
+      if (g && g.k === k) g.items.push(e); else groups.push({ k, d: e.at, items: [e] });
+    });
+
+    let html = '';
+    let ruleDone = false;
+    const todayKey = ymd(TODAY);
+    groups.forEach(g => {
+      if (!ruleDone && g.k > todayKey) {
+        html += `<div class="today-rule" aria-label="오늘"><span>오늘</span><i></i></div>`;
+        ruleDone = true;
+      }
+      const future = g.d > NOW && g.k !== todayKey;
+      html += `<section class="day-group ${future ? 'future' : ''}">
+        <div class="day-stamp"><b>${g.d.getDate()}</b><span>${g.d.getMonth() + 1}월 · ${WD[g.d.getDay()]}</span></div>
+        <ul class="day-entries">${g.items.map(entryHTML).join('')}</ul>
+      </section>`;
+      if (!ruleDone && g.k === todayKey) {
+        html += `<div class="today-rule" aria-label="오늘"><span>오늘</span><i></i></div>`;
+        ruleDone = true;
+      }
+    });
+    $('#timeline').innerHTML = html;
+  }
+
+  function entryHTML(e) {
+    const s = SHOWS[e.show], t = TYPES[e.type];
+    const open = state.open.has(e.id);
+    const isDiary = e.type === 'diary';
+    const details = Object.entries(e.detail).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    return `<li class="entry ${t.cls} ${e.future ? 'future' : 'done'} ${isDiary ? 'is-diary' : ''}" data-id="${e.id}" data-open="${open}">
+      <button class="entry-btn" aria-expanded="${open}" aria-controls="d-${e.id}">
+        <span class="poster sm" style="--h:${s.hue}" aria-hidden="true">${s.glyph}</span>
+        <span>
+          <span class="entry-top"><span class="pill ${t.cls}">${t.label}</span><time datetime="${e.at.toISOString()}">${hm(e.at)}</time><span>${esc(s.short)}</span></span>
+          <span class="entry-title" style="display:block">${isDiary ? '' : esc(e.text)}</span>
+          ${isDiary ? `<span class="entry-text" style="display:block">“${esc(e.text)}”</span>` : ''}
+        </span>
+        <svg class="chev" aria-hidden="true"><use href="#i-down"/></svg>
+      </button>
+      <div class="entry-detail" id="d-${e.id}"><div><div class="detail-inner">
+        <dl><dt>공연</dt><dd>${esc(s.title)}</dd><dt>장소</dt><dd>${esc(s.venue)}</dd>${details}</dl>
+        <div class="detail-actions">
+          ${e.type === 'show' && !e.future ? `<button class="ghost-btn" data-write="${e.id}">이 공연으로 일기 쓰기</button>` : ''}
+          <button class="ghost-btn" data-same="${e.show}">이 공연의 여정만 보기</button>
+        </div>
+      </div></div></div>
+    </li>`;
+  }
+
+  $('#timeline').addEventListener('click', ev => {
+    const w = ev.target.closest('[data-write]');
+    if (w) {
+      const e = entries.find(x => x.id === w.dataset.write);
+      $('#noteDate').value = ymd(e.at);
+      $('#noteShow').value = e.show;
+      draft.date = ymd(e.at); draft.show = e.show; persistDraft();
+      $('#composer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => $('#panel textarea, #panel input')?.focus({ preventScroll: true }), 400);
+      return;
+    }
+    const same = ev.target.closest('[data-same]');
+    if (same) {
+      const s = SHOWS[same.dataset.same];
+      $('#search').value = s.short;
+      state.query = s.short.toLowerCase();
+      state.day = null;
+      renderCalendar(); renderTimeline();
+      return;
+    }
+    const b = ev.target.closest('.entry-btn');
+    if (!b) return;
+    const li = b.closest('.entry');
+    const id = li.dataset.id;
+    const open = !state.open.has(id);
+    open ? state.open.add(id) : state.open.delete(id);
+    li.dataset.open = open;
+    b.setAttribute('aria-expanded', open);
+  });
+
+  $('#clearFilter').onclick = () => {
+    state.day = null; state.query = ''; $('#search').value = '';
+    $('#calHint').textContent = '날짜를 누르면 그날의 여정만 모아 봅니다.';
+    renderCalendar(); renderTimeline();
+  };
+
+  let searchTimer;
+  $('#search').addEventListener('input', ev => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { state.query = ev.target.value.trim().toLowerCase(); renderTimeline(); }, 120);
+  });
+
+  /* ---------- Composer ---------- */
+  const SECTIONS = [
+    { id: 'summary', title: '한 줄 요약', ph: '오늘을 한 문장으로 남긴다면?', prompts: ['가장 오래 남을 장면은', '한 단어로 말하면'] },
+    { id: 'events', title: '있었던 일', ph: '입장, 셋리스트, 앵콜, 돌아오는 길…', prompts: ['입장 대기하면서', '앵콜 곡은', '돌아오는 지하철에서'] },
+    { id: 'feelings', title: '감정', ph: '공연 전과 후, 마음은 어떻게 달라졌나요?', prompts: ['시작 직전의 긴장은', '울컥했던 순간은'] },
+    { id: 'lessons', title: '배운 점', ph: '다음 예매·관람에 가져갈 것', prompts: ['다음 예매 때는', '좌석은 다음에'] },
+    { id: 'tomorrow', title: '내일 할 일', ph: '', prompts: [] }
+  ];
+  const blankDraft = () => ({ date: ymd(TODAY), show: '', tab: 'summary', text: {}, todos: [] });
+  const draft = Object.assign(blankDraft(), store.get('cs01-draft', {}));
+  let saveTimer;
+  function persistDraft() {
+    store.set('cs01-draft', draft);
+    $('#saveState').textContent = '초안 임시 보관됨 · ' + hm(new Date());
+  }
+
+  $('#noteShow').innerHTML = `<option value="">— 연결 안 함 —</option>` +
+    Object.entries(SHOWS).map(([k, s]) => `<option value="${k}">${esc(s.short)}</option>`).join('');
+  $('#noteDate').value = draft.date;
+  $('#noteDate').max = ymd(TODAY);
+  $('#noteShow').value = draft.show;
+  $('#noteDate').addEventListener('change', e => { draft.date = e.target.value; persistDraft(); });
+  $('#noteShow').addEventListener('change', e => { draft.show = e.target.value; persistDraft(); });
+
+  function renderTabs() {
+    $('#tabs').innerHTML = SECTIONS.map(s => {
+      const filled = s.id === 'tomorrow' ? draft.todos.length > 0 : !!(draft.text[s.id] || '').trim();
+      return `<button class="tab ${filled ? 'filled' : ''}" role="tab" id="tab-${s.id}" aria-selected="${draft.tab === s.id}" tabindex="${draft.tab === s.id ? 0 : -1}" data-tab="${s.id}">${s.title}</button>`;
+    }).join('');
+    $('#panel').setAttribute('aria-labelledby', 'tab-' + draft.tab);
+  }
+
+  function bytesOf(s) { return enc.encode(s || '').length; }
+
+  function renderPanel() {
+    const s = SECTIONS.find(x => x.id === draft.tab);
+    if (s.id === 'tomorrow') {
+      $('#panel').innerHTML = `
+        <ul class="todo-list" id="todoList">${draft.todos.map((t, i) => `
+          <li class="${t.done ? 'done' : ''}"><input type="checkbox" data-todo="${i}" ${t.done ? 'checked' : ''} aria-label="완료"><span>${esc(t.text)}</span><button data-del="${i}" aria-label="삭제">×</button></li>`).join('')}
+        </ul>
+        <form class="todo-add" id="todoForm" style="margin-top:8px">
+          <input class="input" id="todoInput" placeholder="예: 새벽편지 선예매 인증 코드 확인" maxlength="120" aria-label="할 일 추가">
+          <button class="btn" type="submit">추가</button>
+        </form>
+        <div class="composer-meta" style="margin-top:8px"><span>Markdown 체크박스(- [ ])로 저장돼요</span><span class="bytes">${draft.todos.length}개</span></div>`;
+      return;
+    }
+    $('#panel').innerHTML = `
+      <textarea class="textarea" id="noteText" placeholder="${esc(s.ph)}" aria-label="${esc(s.title)}">${esc(draft.text[s.id] || '')}</textarea>
+      <div class="composer-meta" style="margin-top:8px">
+        <div class="prompt-chips">${s.prompts.map(p => `<button type="button" data-prompt="${esc(p)}">${esc(p)}…</button>`).join('')}</div>
+        <span class="bytes" id="bytes"></span>
+      </div>`;
+    updateBytes();
+  }
+  function updateBytes() {
+    const el = $('#bytes'); if (!el) return;
+    const n = bytesOf(draft.text[draft.tab]);
+    el.textContent = `${n.toLocaleString()} / ${MAX_BYTES.toLocaleString()} B`;
+    el.classList.toggle('warn', n > MAX_BYTES);
+    $('#saveBtn').disabled = SECTIONS.some(s => bytesOf(draft.text[s.id]) > MAX_BYTES);
+  }
+
+  $('#tabs').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-tab]');
+    if (!b) return;
+    draft.tab = b.dataset.tab; persistDraft();
+    renderTabs(); renderPanel();
+  });
+  $('#tabs').addEventListener('keydown', ev => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
+    const i = SECTIONS.findIndex(s => s.id === draft.tab);
+    const n = (i + (ev.key === 'ArrowRight' ? 1 : -1) + SECTIONS.length) % SECTIONS.length;
+    draft.tab = SECTIONS[n].id;
+    renderTabs(); renderPanel();
+    $('#tab-' + draft.tab).focus();
+  });
+
+  $('#panel').addEventListener('input', ev => {
+    if (ev.target.id !== 'noteText') return;
+    draft.text[draft.tab] = ev.target.value;
+    updateBytes();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { persistDraft(); renderTabs(); }, 400);
+  });
+  $('#panel').addEventListener('click', ev => {
+    const p = ev.target.closest('[data-prompt]');
+    if (p) {
+      const ta = $('#noteText');
+      const prefix = ta.value && !ta.value.endsWith('\n') ? '\n' : '';
+      ta.value += prefix + p.dataset.prompt + ' ';
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+      return;
+    }
+    const del = ev.target.closest('[data-del]');
+    if (del) { draft.todos.splice(+del.dataset.del, 1); persistDraft(); renderTabs(); renderPanel(); }
+  });
+  $('#panel').addEventListener('change', ev => {
+    const c = ev.target.closest('[data-todo]');
+    if (c) { draft.todos[+c.dataset.todo].done = c.checked; persistDraft(); renderPanel(); }
+  });
+  $('#panel').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const inp = $('#todoInput');
+    const v = inp.value.trim();
+    if (!v) return;
+    draft.todos.push({ text: v, done: false });
+    persistDraft(); renderTabs(); renderPanel();
+    $('#todoInput').focus();
+  });
+
+  function toMarkdown() {
+    const d = new Date((draft.date || ymd(TODAY)) + 'T00:00');
+    const show = draft.show ? SHOWS[draft.show] : null;
+    const tags = ['diary', 'ticket'].concat(show ? [show.short.replace(/\s+/g, '')] : []);
+    const demote = t => (t || '').replace(/^(#{1,2})(\s)/gm, '###$2').trim();
+    let md = `---\ntype: diary\nschema: diary/v1\ndate: ${ymd(d)}\nweekday: ${WD[d.getDay()]}\ntimezone: Asia/Seoul\ntags: [${tags.join(', ')}]\nupdated: ${new Date().toISOString()}\n---\n\n# ${ymd(d)} 일기\n`;
+    if (show) md += `\n> 🎫 [[${show.title}]] · ${show.venue}\n`;
+    SECTIONS.forEach(s => {
+      md += `\n## ${s.title}\n\n`;
+      if (s.id === 'tomorrow') md += draft.todos.map(t => `- [${t.done ? 'x' : ' '}] ${t.text}`).join('\n') + (draft.todos.length ? '\n' : '');
+      else md += demote(draft.text[s.id]) + (draft.text[s.id] ? '\n' : '');
+    });
+    return md;
+  }
+
+  $('#previewBtn').onclick = () => {
+    $('#mdPath').textContent = `Diary/${draft.date || ymd(TODAY)}.md`;
+    $('#mdBody').textContent = toMarkdown();
+    $('#mdDialog').showModal();
+  };
+  $('#mdClose').onclick = () => $('#mdDialog').close();
+  $('#mdDialog').addEventListener('click', ev => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
+
+  $('#clearBtn').onclick = () => {
+    const hasText = Object.values(draft.text).some(v => v && v.trim()) || draft.todos.length;
+    if (hasText && !confirm('작성 중인 초안을 비울까요?')) return;
+    Object.assign(draft, blankDraft());
+    $('#noteDate').value = draft.date; $('#noteShow').value = '';
+    persistDraft(); renderTabs(); renderPanel();
+    $('#saveState').textContent = '빈 페이지에서 다시 시작해요';
+  };
+
+  $('#saveBtn').onclick = () => {
+    const summary = (draft.text.summary || '').trim();
+    const firstLine = summary || (draft.text.events || draft.text.feelings || draft.text.lessons || '').trim().split('\n')[0];
+    if (!firstLine && !draft.todos.length) {
+      toast('한 줄이라도 적어 주세요 ✍️');
+      draft.tab = 'summary'; renderTabs(); renderPanel(); $('#noteText')?.focus();
+      return;
+    }
+    const d = new Date((draft.date || ymd(TODAY)) + 'T00:00');
+    const when = sameDay(d, TODAY) ? new Date() : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 30);
+    const filled = SECTIONS.filter(s => s.id === 'tomorrow' ? draft.todos.length : (draft.text[s.id] || '').trim()).map(s => s.title);
+    const showKey = draft.show || Object.keys(SHOWS)[0];
+    const entry = E('diary', showKey, when, firstLine || `내일 할 일 ${draft.todos.length}개`, {
+      섹션: filled.join(' · '),
+      파일: `Diary/${ymd(d)}.md`,
+      ...(draft.show ? {} : { 비고: '공연 연결 없음' })
+    });
+    entries.push(entry);
+    state.filter = 'all'; state.day = null; state.query = ''; $('#search').value = '';
+    state.month = new Date(d.getFullYear(), d.getMonth(), 1);
+    renderStats(); renderFilters(); renderCalendar(); renderTimeline();
+    const node = document.querySelector(`.entry[data-id="${entry.id}"]`);
+    if (node) {
+      node.classList.add('flash');
+      node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    toast(`Diary/${ymd(d)}.md 에 저장했어요 (샘플 — 실제 저장 없음)`);
+    Object.assign(draft, blankDraft());
+    $('#noteDate').value = draft.date; $('#noteShow').value = '';
+    persistDraft(); renderTabs(); renderPanel();
+    $('#saveState').textContent = '저장 완료 · ' + hm(new Date());
+  };
+
+  /* ---------- Nav ---------- */
+  const setNav = open => {
+    document.body.classList.toggle('nav-open', open);
+    $('#menuBtn').setAttribute('aria-expanded', open);
+  };
+  $('#menuBtn').onclick = () => setNav(!document.body.classList.contains('nav-open'));
+  $('#scrim').onclick = () => setNav(false);
+  $('#nav').addEventListener('click', ev => {
+    const b = ev.target.closest('.nav-item');
+    if (!b) return;
+    if (b.dataset.soon) { toast(`‘${b.dataset.soon}’ 화면은 이 샘플에 포함되지 않았어요`); return; }
+    document.querySelectorAll('.nav-item[data-jump]').forEach(x => x.removeAttribute('aria-current'));
+    b.setAttribute('aria-current', 'page');
+    setNav(false);
+    $('#' + b.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  document.addEventListener('keydown', ev => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (ev.key === '/' && !typing) { ev.preventDefault(); $('#search').focus(); }
+    if (ev.key === 'Escape') {
+      setNav(false);
+      if (document.activeElement === $('#search') && $('#search').value) {
+        $('#search').value = ''; state.query = ''; renderTimeline();
+      }
+    }
+  });
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  /* ---------- Boot ---------- */
+  renderStats();
+  renderCalendar();
+  renderAlerts();
+  renderFilters();
+  renderTimeline();
+  renderTabs();
+  renderPanel();
+})();
+</script>
+</body>
+</html>

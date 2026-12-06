@@ -1,0 +1,9 @@
+{
+  "name": "ticketsignal-node-runtime-audit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Exact third-party dependency graph bundled into the native Node server; kept in sync by build-node.mjs",
+  "dependencies": {
+    "node-html-parser": "9.0.5"
+  }
+}

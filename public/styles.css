@@ -40,3 +40,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #6758ea;outline-offset:3p
 .interest-total span{font-weight:400;color:#74717c}
 .favorite:disabled{opacity:.5;cursor:wait}
 @media(max-width:600px){.filter-toolbar{flex-wrap:wrap;gap:12px}.segmented{flex-wrap:wrap}.results-meta{align-items:flex-start;gap:8px;flex-wrap:wrap}.sort-label{font-size:12px}}
+
+.header .manage-nav{display:inline-flex;align-items:center;white-space:nowrap;color:var(--purple)}
+@media(max-width:760px){.header{height:auto}.header-inner{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding-top:12px}.header nav{grid-column:1/-1;grid-row:2;gap:24px;min-height:44px}.header #header-subscribe{grid-column:2;grid-row:1}.header .nav{font-size:12px}}

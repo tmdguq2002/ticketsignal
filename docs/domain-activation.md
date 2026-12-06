@@ -8,8 +8,8 @@
 
 | 타입 | 호스트 | 값 |
 |---|---|---|
-| A | @ | 203.0.113.10 |
-| A | www | 203.0.113.10 |
+| A | @ | `<server-public-ip>` |
+| A | www | `<server-public-ip>` |
 
 위 IPv4는 준비 시점에 미니PC에서 확인한 외부 주소다. 가비아 네임서버 사용 시 설정 방법은 [가비아 공식 안내](https://customer.gabia.com/faq/detail/287/1201)를 참고한다. 2026-10-28 준비 시 Google Public DNS에서는 아직 도메인 NS/A/AAAA/CAA가 NXDOMAIN이었다. 등록·위임 반영 여부를 다음 확인에서 재조회한다.
 
@@ -37,7 +37,7 @@ DNS 반영과 적용 명령 완료 후 HTTPS 인증서, www 이동, 실제 origi
 
 사용자가 가비아 DNS 설정과 적용 스크립트를 실행했다. 기존 Caddy 설정은 `/etc/caddy/Caddyfile.before-ticketsignal-20261028T123623Z`로 백업됐다.
 
-- Google Public DNS: 루트 및 www A 레코드 모두 `203.0.113.10`, AAAA 없음.
+- Google Public DNS: 루트 및 www A 레코드 모두 `<server-public-ip>`, AAAA 없음.
 - `https://ticket-signal.co.kr`: TLS 인증서 검증을 켠 요청에서 HTTP 200.
 - 인증서: Let's Encrypt YE1, 도메인 일치, 만료 2027-01-26 11:39:50 UTC.
 - HTTP → HTTPS 및 www → 루트 도메인: 308 정상.

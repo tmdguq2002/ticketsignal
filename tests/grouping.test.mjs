@@ -27,7 +27,7 @@ test('filters match a single schedule, detail preserves all schedules, legacy fa
  assert.deepEqual(toggleGroupFavorite(g[0],['b','other']),['other']);assert.deepEqual(new Set(toggleGroupFavorite(g[0],['other'])),new Set(['other','a','b']));
 });
 test('real snapshot merges Baek Jiyoung sellers and keeps regional tour stops distinct',()=>{
- const rows=JSON.parse(readFileSync(new URL('../server/initial-snapshot.json',import.meta.url))).events;
+ const rows=JSON.parse(readFileSync(new URL('./fixtures/snapshot-2026-10-24.json',import.meta.url))).events;
  const grouped=groupEvents(rows);assert.equal(grouped.reduce((n,g)=>n+g.schedules.length,0),rows.length);
  const baek=grouped.filter(g=>g.title.includes('백지영'));assert.equal(baek.length,1);assert.deepEqual(new Set(baek[0].schedules.map(x=>x.platform)),new Set(['nol','link']));
  const tour=grouped.filter(g=>g.title.includes('김나영'));assert.ok(tour.length>=4);

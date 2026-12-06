@@ -2,10 +2,12 @@ import {env} from 'cloudflare:workers';
 import {requestSubscription,confirmSubscription,unsubscribe,mailEnabled} from '../../../server/subscriptions.mjs';
 import {sendEmail} from '../../../server/mail.mjs';
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','referrer-policy':'no-referrer'}});
+// Drain unused request bodies without buffering or cancelling before early replies to prevent workerd connection failures and delays on subsequent requests.
+const discardBody=async(r:Request)=>{try{const reader=r.body?.getReader();if(!reader)return;for(;;){const {done}=await reader.read();if(done)return;}}catch{}};
 export async function GET(){return reply({enabled:mailEnabled(env)});}
 export async function POST(request:Request){
- if(request.headers.get('origin')!==new URL(request.url).origin)return reply({error:'허용되지 않은 요청입니다.'},403);
- if(!request.headers.get('content-type')?.startsWith('application/json'))return reply({error:'JSON 요청이 필요합니다.'},415);
+ if(request.headers.get('origin')!==new URL(request.url).origin){await discardBody(request);return reply({error:'허용되지 않은 요청입니다.'},403);}
+ if(!request.headers.get('content-type')?.startsWith('application/json')){await discardBody(request);return reply({error:'JSON 요청이 필요합니다.'},415);}
  try{
   const raw=await request.text();if(raw.length>4096)return reply({error:'요청이 너무 큽니다.'},413);
   let body;try{body=JSON.parse(raw);}catch{return reply({error:'잘못된 요청입니다.'},400);}

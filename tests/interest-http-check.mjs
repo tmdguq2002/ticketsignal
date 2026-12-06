@@ -3,7 +3,16 @@ import assert from 'node:assert/strict';
 const base=process.argv[2]||'http://127.0.0.1:5173';
 async function browser(){const r=await fetch(base+'/api/interests');assert.equal(r.status,200);return {cookie:r.headers.get('set-cookie').split(';')[0],data:await r.json()};}
 const a=await browser(),b=await browser();
-const snapshot=await (await fetch(base+'/api/events')).json();const {groupEvents}=await import('../public/grouping.mjs');const group=groupEvents(snapshot.events)[0];const id=group.schedules[0].id;const initial=a.data.counts[group.id]||0;
+const eventsResponse=await fetch(base+'/api/events');assert.equal(eventsResponse.status,200);const snapshot=await eventsResponse.json();const {groupEvents}=await import('../public/grouping.mjs');
+if(!snapshot.events?.length){
+ // Not a pass: the bundled snapshot has no schedule inside the server's 14-day window (today in KST + 13 days).
+ console.error(`SKIPPED (exit 2): ${base}/api/events returned 0 events for ${snapshot.window?.labelStart||'today'}~${snapshot.window?.labelEnd||'+13 days'}.
+The server's data (updatedAt ${snapshot.updatedAt||'unknown'}) has no openings inside the 14-day window (today in KST + 13 days), so there is nothing to register interest in.
+Cause: the bundled server/initial-snapshot.json was collected on 2026-12-06 and its last opening is 2026-12-18, so it is empty from 2026-12-19.
+Fix: run the Node runtime with fresh data (README "목록이 0건일 때: 최신 데이터로 실행"), or check https://ticket-signal.co.kr.`);
+ process.exit(2);
+}
+const group=groupEvents(snapshot.events)[0];const id=group.schedules[0].id;const initial=a.data.counts[group.id]||0;
 const req=(visitor,method,body,origin=base)=>fetch(base+'/api/interests',{method,headers:{cookie:visitor.cookie,origin,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
 const save=async(visitor,saved)=>{const r=await req(visitor,'POST',{eventId:id,saved});assert.equal(r.status,200);return r.json();};
 try{

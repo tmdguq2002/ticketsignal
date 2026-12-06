@@ -26,7 +26,7 @@ Caddy 동작은 공식 [reverse_proxy 문서](https://caddyserver.com/docs/caddy
 ## 네트워크 확인 결과
 
 - 앱은 `127.0.0.1:4174`에만 바인딩되어 있다.
-- 미니PC 내부 IPv4는 `192.0.2.10`, 공유기 주소는 `192.0.2.10`, 연결은 Wi-Fi다.
+- 미니PC 내부 IPv4는 `<server-lan-ip>`, 공유기 주소는 `<router-lan-ip>`, 연결은 Wi-Fi다.
 - 관측한 외부 출구 IPv4와 기존 `code.shkwon.dedyn.io`의 DNS A 레코드가 일치했다.
 - 미니PC에서 기존 도메인의 HTTPS 요청은 Caddy를 거쳐 로그인 페이지로 302 응답했다. 이는 외부 LTE/다른 네트워크에서의 접속 검증을 대신하지 않는다.
 - 기존 80/443 Caddy에는 code/n8n 서비스가 있다. 기존 Caddy 설정과 공유기 설정은 변경하지 않았다.

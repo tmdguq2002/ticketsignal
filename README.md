@@ -8,21 +8,16 @@ NOL 티켓·티켓링크·멜론티켓·YES24 티켓의 공개 오픈 일정을 
 
 ## 목차
 
-1. [해결하려는 문제](#해결하려는-문제)
-2. [핵심 기능](#핵심-기능)
-3. [채점 기준 대응표](#채점-기준-대응표)
-4. [빠른 실행 (Quick Start)](#빠른-실행-quick-start)
-5. [중간 발표 피드백 반영: 알림 해지 방법](#중간-발표-피드백-반영-알림-해지-방법)
-6. [배포 구성 (미니PC 자체 호스팅)](#배포-구성-미니pc-자체-호스팅)
-7. [기획안과 현재 구현의 차이](#기획안과-현재-구현의-차이)
-8. [구현 검증](#구현-검증)
-9. [이메일 알림 동작](#이메일-알림-동작)
-10. [실패한 예매처 자동 재시도](#실패한-예매처-자동-재시도)
-11. [운영 환경과 로컬의 차이](#운영-환경과-로컬의-차이)
-12. [주요 파일](#주요-파일)
-13. [관리자 전용 부가 기능](#관리자-전용-부가-기능)
-14. [라이선스와 비밀정보](#라이선스와-비밀정보)
-15. [에이전트 작업 기록](#에이전트-작업-기록)
+- [해결하려는 문제](#해결하려는-문제)
+- [핵심 기능](#핵심-기능)
+- [채점 기준 대응표](#채점-기준-대응표)
+- [빠른 실행 (Quick Start)](#빠른-실행-quick-start)
+- [중간 발표 피드백 반영: 알림 해지 방법](#중간-발표-피드백-반영-알림-해지-방법)
+- [배포 구성 (미니PC 자체 호스팅)](#배포-구성-미니pc-자체-호스팅)
+- [구현 검증](#구현-검증)
+- [라이선스와 비밀정보](#라이선스와-비밀정보)
+- [에이전트 작업 기록](#에이전트-작업-기록)
+- [문서 목록](#문서-목록)
 
 ## 해결하려는 문제
 
@@ -47,7 +42,7 @@ NOL 티켓·티켓링크·멜론티켓·YES24 티켓의 공개 오픈 일정을 
 | LICENSE | [LICENSE](LICENSE): MIT License. 포함된 제삼자 코드의 라이선스는 별도 파일로 유지([라이선스와 비밀정보](#라이선스와-비밀정보)) |
 | .gitignore | [.gitignore](.gitignore): `.env*`(단 `.env.example`은 공개), `.dev.vars*`, `*.pem`·`*.key`·`*.p12`·`*.pfx`, `node_modules/`, `dist/`, 로컬 DB·도구 상태(`.wrangler/`, `.sites-runtime/`), 자체 호스팅 데이터(`data/`), 장비 전용 Caddy 설정을 제외 |
 | .env.example | [.env.example](.env.example): 인증·비밀 변수(`GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `SUBSCRIPTION_SECRET`, `RESEND_API_KEY`, `ADMIN_PASSWORD_HASH`, `ANALYTICS_SECRET` 등)는 모두 빈 값. 나머지는 안전한 기본값(`GMAIL_MODE=disabled`, `MAIL_MODE=disabled`, `SUBSCRIPTIONS_ENABLED=false`, `HOST=127.0.0.1`, `TRUST_PROXY_LOOPBACK=false`). 실제 비밀값은 서버의 Git 밖 설정 파일에만 둠 |
-| 다른 사람이 README대로 실행 가능 | [빠른 실행](#빠른-실행-quick-start)의 명령과 [최신 데이터 실행](#목록이-0건일-때-최신-데이터로-실행) 절차를 2026-12-06 깨끗한 폴더에서 README 순서대로 다시 실행해 검증([재현 기록: 2026-12-06 재실행](docs/reproduction.md#2026-12-06-재실행)). `npm test` 97개 통과·실패 0 |
+| 다른 사람이 README대로 실행 가능 | [빠른 실행](#빠른-실행-quick-start)은 2026-12-06 깨끗한 폴더에서 검증([setup 재현 검증](docs/reproduction-2026-12-06-setup.md)): `npm test` [101개 통과·실패 0](docs/evidence/automated-tests-2026-12-06-setup.txt). 최신 데이터 실행은 [기존 재현 기록](docs/reproduction.md#2026-12-06-재실행) 참고 |
 | 비밀정보 없음 | `.gitignore` 규칙 + 2026-12-06 커밋 이력 검사: 전체 이력에서 알려진 키 패턴(개인 키, GitHub 토큰, AWS 키, Google API 키·OAuth 비밀값, Resend API 키 등) 0건, `.env.example` 외의 환경·키 파일이 커밋된 이력 0건, `.env.example`의 비밀 변수에 값이 들어간 이력 0건. 공개 전 점검 방법은 [재현 기록의 공개 전 점검](docs/reproduction.md#공개-전-점검) |
 
 ## 빠른 실행 (Quick Start)
@@ -61,23 +56,18 @@ NOL 티켓·티켓링크·멜론티켓·YES24 티켓의 공개 오픈 일정을 
 ### 실행 명령
 
 ```bash
-git clone https://github.com/tmdguq2002/ticketsignal.git
-cd ticketsignal
+git clone https://github.com/tmdguq2002/ticketsignal.git && cd ticketsignal
 npm ci
 npm test
-npm run build
-cp .env.example dist/server/.dev.vars
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_lucky_scrambler.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_perpetual_pretty_boy.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_rapid_felicia_hardy.sql
+npm run setup
 npm start -- --port 4173
 ```
 
 ### 예상 결과
 
-- `npm test`: **97개 통과**, 실패 0 (2026-12-06 기준).
+- `npm test`: **101개 통과**, 실패 0 (2026-12-06 기준, [실행 로그](docs/evidence/automated-tests-2026-12-06-setup.txt)).
 - 브라우저에서 **http://127.0.0.1:4173** 을 열면 공연 목록이 표시됩니다.
-- 초기 데이터는 `server/initial-snapshot.json`의 **2026-12-06 수집본**이며 2026-12-07~2026-12-18의 오픈 일정 **121건**을 포함합니다. 서버는 실제 오늘(한국시간)부터 14일 범위만 보여 주므로, 날짜가 지날수록 목록이 줄고 **2026-12-19부터는 0건**이 됩니다. 과거 일정을 현재 일정으로 꾸미지 않기 위한 의도된 동작입니다. 고정 데이터 기반 필터·정렬·통합 검증은 `npm test`로 언제든 재현할 수 있습니다.
+- 포함된 공연 데이터는 **2026-12-06 기준 수집본**(오픈 일정 **121건**, 2026-12-07~12-18)입니다. 원본은 `server/initial-snapshot.json`입니다. 서버는 실제 오늘(한국시간)부터 14일 범위만 보여 주므로, 날짜가 지날수록 목록이 줄고 **2026-12-19부터는 0건**이 됩니다. 과거 일정을 현재 일정으로 꾸미지 않기 위한 의도된 동작입니다. 고정 데이터 기반 필터·정렬·통합 검증은 `npm test`로 언제든 재현할 수 있습니다.
 - **목록이 0건이면** 아래 [목록이 0건일 때: 최신 데이터로 실행](#목록이-0건일-때-최신-데이터로-실행) 방법으로 실행하거나, 운영 주소 https://ticket-signal.co.kr 에서 확인합니다.
 
 ### 관심 저장 확인
@@ -114,7 +104,7 @@ node tests/interest-http-check.mjs http://127.0.0.1:4174
 
 ### 참고 사항
 
-- 마이그레이션 명령은 새 로컬 DB에 한 번 실행합니다. `drizzle/0003_analytics.sql`, `drizzle/0004_business_analytics.sql`은 미니PC용 Node 런타임에서만 쓰며, Node 런타임은 시작할 때 `drizzle/`의 모든 SQL을 자동 적용합니다. 위 로컬 Worker 실행에는 필요하지 않습니다.
+- `npm run setup`은 빌드·설정 복사·로컬 DB 초기화를 수행하며 재실행할 수 있습니다. [setup이 하는 일과 수동 명령](docs/local-setup.md). `drizzle/0003_analytics.sql`, `drizzle/0004_business_analytics.sql`은 미니PC용 Node 런타임에서만 쓰며, Node 런타임은 시작할 때 `drizzle/`의 모든 SQL을 자동 적용합니다. 위 로컬 Worker 실행에는 필요하지 않습니다.
 - `.env.example`은 설명용 템플릿이고, 빌드 후 로컬 Worker가 읽는 파일은 `dist/server/.dev.vars`입니다. 인증값은 비워 두고 메일 모드는 `disabled`로 유지합니다.
 - `npm run build` 출력 끝의 `vinext start` 안내 대신 위의 `npm start -- --port 4173` 명령을 사용합니다.
 - 화면 수정은 `npm run dev`로 실행할 수 있습니다. 제출 재현은 위 빌드·로컬 Worker 절차를 기준으로 합니다. 로컬 상태는 `.wrangler/state`에 보관됩니다.
@@ -123,91 +113,25 @@ node tests/interest-http-check.mjs http://127.0.0.1:4174
 
 - **`npm ci`나 실행이 실패할 때:** `node -v`로 22.13 이상인지 확인합니다. 그보다 낮은 버전은 지원하지 않습니다.
 - **목록이 비어 있을 때:** 초기 수집본의 일정(마지막 일정 2026-12-18)이 지났기 때문입니다. [최신 데이터로 실행](#목록이-0건일-때-최신-데이터로-실행)하거나 운영 주소 https://ticket-signal.co.kr 에서 확인합니다. 데이터 로직 검증은 `npm test`로 확인합니다.
-- **재빌드 후 설정이 사라지거나 로컬 데이터를 초기화하고 싶을 때:** `npm run build`를 다시 하면 `dist/server/.dev.vars`가 사라질 수 있으므로 `cp .env.example dist/server/.dev.vars`를 다시 실행합니다. 로컬 DB를 초기화하려면 서버를 종료하고 `.wrangler/state`를 삭제한 뒤 마이그레이션 3개를 다시 실행합니다.
+- **재빌드 후 설정이 사라지거나 로컬 데이터를 초기화하고 싶을 때:** `npm run setup`은 기존 `dist/server/.dev.vars`를 보존합니다. 로컬 DB를 초기화하려면 서버를 종료하고 `.wrangler/state`를 삭제한 뒤 `npm run setup`을 실행합니다.
 
 ## 중간 발표 피드백 반영: 알림 해지 방법
 
-중간 발표회 피드백에 따라 **관심(알림) 등록 후 해지할 수 있는 방법**을 추가해 완성본을 만들었습니다. 관심 공연 등록은 화면에서 바로 해제하고, 이메일 알림 구독은 아래 두 가지 방법으로 해지합니다.
+중간 발표회 피드백에 따라 관심(알림) 등록 후 해지할 수 있는 방법을 추가해 완성본을 만들었습니다.
 
-### 관심 공연 등록 해제
-
-1. 관심 등록한 공연 카드의 오른쪽 위 **♥** 버튼(등록 전에는 ♡)을 다시 누릅니다. 상단 메뉴의 **"관심 공연"** 에서 등록한 공연만 모아 볼 수 있습니다.
-2. 버튼이 ♡로 바뀌고 "관심 등록을 해제했어요." 안내가 표시되며, 서버의 관심 수에서도 빠집니다.
-3. 이 브라우저의 관심 공연을 한꺼번에 지우려면 푸터의 **"개인정보 안내"** 에서 **"브라우저 입력 기록·관심 공연 삭제"** 버튼을 누릅니다. 이 버튼은 이메일 알림 구독은 해지하지 않습니다.
-
-### 이메일 알림 해지 방법 1: 메일 속 해지 링크
-
-1. 공연 알림 메일 하단의 **"구독 해지 및 저장 정보 삭제"** 링크(`/email/unsubscribe`)를 엽니다. 구독 확인 완료 화면에도 **"구독 해지"** 링크가 표시됩니다.
-2. 열린 페이지에서 **"구독 해지 및 정보 삭제"** 버튼을 누릅니다. 링크를 여는 것(GET)만으로는 해지되지 않습니다.
-3. 서버에서 이메일·관심 키워드·발송 이력이 삭제되고 "구독을 해지하고 저장 정보를 삭제했어요."가 표시됩니다. 이미 발송 중이던 메일은 도착할 수 있습니다.
-
-### 이메일 알림 해지 방법 2: 내 알림 관리 페이지 (`/email/manage`)
-
-1. 홈페이지 상단·사이드바·푸터의 **"내 알림 관리"** 링크로 들어가 이메일을 입력하고 **"관리 링크 받기"** 를 누릅니다. 활성 구독이 있는 주소라면 24시간 유효한 관리 링크가 메일로 발송됩니다. 등록 여부와 관계없이 화면 응답은 같습니다(주소 노출 방지, 10분 재요청 제한). 공연 알림 메일에도 관리 링크가 들어 있습니다.
-2. 메일의 관리 링크를 열고 **"내 알림 관리하기"** 버튼을 누르면 1시간 동안 관리 화면을 이용할 수 있습니다.
-3. 등록된 이메일·키워드를 확인하고, 키워드(각 2~40자, 1~10개)를 고친 뒤 **"키워드 저장"** 으로 수정할 수 있습니다.
-4. 해지하려면 **"구독 해지와 저장 정보 삭제를 확인합니다."** 체크박스를 선택한 뒤 **"구독 해지 및 정보 삭제"** 버튼을 누릅니다. 구독과 저장 정보가 삭제되고, 이전 관리 링크와 로그인 상태는 더 이상 쓸 수 없습니다.
-
-### 검증 근거
-
-- **자동 테스트로 검증:** [tests/subscription-management.test.mjs](tests/subscription-management.test.mjs) (관리 링크 서명·만료·위변조 거부, 인증 없는 접근 거부, 다른 출처 거부, 본인 키워드만 수정, 삭제 확인 필요, 삭제 후 기존 링크·세션 차단, 가입 여부 비노출·재요청 제한·메일 예산), [tests/subscriptions.test.mjs](tests/subscriptions.test.mjs) (해지 시 개인정보 삭제, 해지한 주소에 알림 미발송, 위변조 해지 토큰 거부).
-- **격리 환경 브라우저 확인:** 격리 DB와 테스트 서명으로 인증 → 수정 → 새로고침 → 모바일 폭 → 삭제 → 기존 링크 접근 차단을 확인했습니다([관리 기능 문서](docs/subscription-management.md)).
-- 운영 주소의 `/email/manage` 페이지는 2026-12-06 HTTP 200 응답을 확인했습니다. 다만 **운영 환경에서 실제 구독을 해지해 보는 수동 검증은 수행하지 않았습니다.** 해지 동작의 근거는 위 자동 테스트와 격리 환경 확인입니다.
-- 관리 페이지는 Node 런타임(운영 배포)에서 제공됩니다. Quick Start의 로컬 Worker 실행은 메일이 비활성 상태이므로 관리 링크 메일이 발송되지 않습니다.
-
-구현 파일: [server/subscription-management.mjs](server/subscription-management.mjs), [server/management-page.mjs](server/management-page.mjs), [public/management.mjs](public/management.mjs), [server/email-page.mjs](server/email-page.mjs), [app/api/subscriptions/route.ts](app/api/subscriptions/route.ts).
+- **관심 해제:** 공연 카드의 ♥를 다시 누릅니다. 푸터의 "개인정보 안내" → "브라우저 입력 기록·관심 공연 삭제"로 일괄 삭제할 수 있습니다. 이메일 구독은 별도입니다.
+- **이메일 해지:** 알림 메일의 "구독 해지 및 저장 정보 삭제" 링크를 연 뒤 버튼을 누르거나, "내 알림 관리"에서 이메일로 받은 관리 링크를 열어 삭제 확인 후 해지합니다. 이메일·키워드·발송 이력이 삭제되며 이미 발송 중인 메일은 도착할 수 있습니다.
+- 자동 테스트·격리 브라우저에서 검증했으며 운영 구독의 실제 해지는 수동 검증하지 않았습니다. 관리 페이지는 Node 런타임에서 제공하며 로컬 Worker는 메일을 보내지 않습니다. [상세 절차·검증 근거](docs/feedback-unsubscribe.md), [관리 기능](docs/subscription-management.md).
 
 ## 배포 구성 (미니PC 자체 호스팅)
 
-운영 주소 https://ticket-signal.co.kr 는 사용자가 도메인을 구입해 집의 미니PC에 직접 배포한 서비스입니다(2026-12-06 HTTP 200 확인).
+구입한 도메인 https://ticket-signal.co.kr 에 미니PC의 Node.js + SQLite 서버를 연결하고 systemd와 Caddy HTTPS로 운영합니다(2026-12-06 HTTP 200 확인). [구성·기존 배포 기록](docs/implementation-details.md#배포-구성-미니pc-자체-호스팅), [배포 절차](docs/mini-pc-deployment.md), [운영 절차](docs/mini-pc-operations.md), [도메인 연결](docs/domain-activation.md).
 
-| 구성 요소 | 내용 | 근거 |
-|---|---|---|
-| 앱 런타임 | Cloudflare 없이 동작하는 Node.js HTTP 서버 + SQLite(`node:sqlite`) + 파일 스냅샷 저장. `127.0.0.1:4174`에만 바인딩 | [배포 기록](docs/mini-pc-deployment.md) |
-| 상시 실행 | systemd 사용자 서비스 `ticketsignal.service`(장애 시 자동 재시작) | [deploy/systemd/](deploy/systemd/) |
-| 예약 작업 | 매일 06:00 수집, 매시 45분 실패 예매처 재시도, 매시 정각 알림, 06:30 백업, 5분마다 상태 점검(한국시간) | [운영 절차](docs/mini-pc-operations.md) |
-| HTTPS | Caddy 리버스 프록시, Let's Encrypt 인증서, HTTP→HTTPS·www→루트 308 이동, 관리 경로 404 | [deploy/caddy/](deploy/caddy/), [도메인 연결 기록](docs/domain-activation.md) |
-| 공개 보안 | IP별 요청 제한(429), 본문 크기 제한, Host 검사, CSP 등 보안 헤더, 프록시 IP 신뢰 경계 | [외부 공개 준비](docs/public-deployment.md) |
-| 메일 | Resend로 발송, 확인 메일·알림 공유 일일·월간 발송 예산 | [운영 절차](docs/mini-pc-operations.md#resend-활성화-2026-10-28) |
-
-도메인 연결 후 실제 도메인 대상 관심 저장 HTTP 검사 7개 통과, Secure 쿠키, 관리 경로 404를 확인했고, 사용자가 휴대폰 LTE/5G에서 공연 목록 표시를 확인했습니다([도메인 연결 기록](docs/domain-activation.md)).
-
-직접 Node 런타임으로 실행하려면 다음 명령을 사용합니다. 기본 주소는 `http://127.0.0.1:4174`이고 설정은 `.env.local`, 데이터는 `data/`에 보관합니다(둘 다 Git 제외).
-
-```bash
-npm ci
-npm run build:node
-npm run start:node
-# 별도 터미널에서 최신 데이터 수집 (메일 전송 없음)
-npm run admin:node -- refresh
-```
-
-`npm run test:node`로 HTTP 및 재시작 후 저장 검증을 수행합니다. 백업·복원과 코드 변경 적용 절차는 [운영 절차](docs/mini-pc-operations.md)에 있습니다.
-
-**이전 배포:** 중간 MVP는 https://ticket-signal.kmu-mba-1095.chatgpt.site (Cloudflare D1·R2 기반 Sites 호스팅)에 배포했으며 현재도 응답합니다(2026-12-06 HTTP 200). 이전 배포의 구독자·데이터는 미니PC로 이전하지 않았습니다.
-
-## 기획안과 현재 구현의 차이
-
-최종 구현 반영일: 2026-12-06. 비교 대상은 「중간고사 MVP 기획안3 — 티켓 레이더」의 5개 슬라이드와 현재 소스입니다. 구현 내용은 현재 소스와 실행 기록을 기준으로 정리했습니다. 실제 공연 알림 수신과 중복 방지를 검증했으며, 예약 실행 자체의 성공 여부는 수동 검증과 구분합니다.
-
-| 항목 | 기획안 | 현재 구현 | 차이와 이유 |
-|---|---|---|---|
-| 서비스 이름 | 티켓 레이더 | 티켓시그널 | ‘티켓시그널’은 예매 시점을 알려주는 알림 서비스의 핵심 가치를 전달하기 위한 이름이다. 공연 탐색뿐 아니라 오픈 일정을 놓치지 않도록 돕는 서비스 방향을 강조한다. |
-| 예매처 통합 목록 | 인터파크·티켓링크·멜론티켓·YES24를 한 목록에 표시 | NOL 티켓·티켓링크·멜론티켓·YES24 공개 오픈 공지를 수집하는 코드와 목록 화면 구현 | 예매처 로고로 정보의 출처를 쉽게 구분하고, 공연 포스터로 제목만 읽을 때보다 관심 공연을 한눈에 알아볼 수 있도록 했다. 인터파크 대상은 NOL 티켓 명칭·주소로 연결해 화면의 표기와 이동 대상을 맞췄다. |
-| 수집 범위 | 수집 기간을 별도로 명시하지 않음 | 한국시간 오늘부터 13일 뒤까지 14일 범위. 날짜 미정 등은 제외 | 가까운 예매 일정에 집중하면서도 준비할 시간을 확보할 수 있도록 조회 범위를 14일로 구체화했다. 날짜가 정해진 공개 공지를 대상으로 하며, 날짜 미정·비공개 정보까지 모두 포함하지는 않는다. |
-| 동일 공연 통합 | 같은 공연을 하나로 묶고 여러 예매처 링크 표시 | 제목·오픈 시각과 확인 가능한 공연장 정보로 통합 카드 구성. 예매처별 링크와 선예매·일반예매 일정 보존 | 같은 공연을 반복해서 읽는 부담을 줄이고 예매처별 오픈 일정을 한곳에서 비교하도록 개선했다. 지역·연도·공연장 등이 다르거나 판별이 모호하면 별도로 남겨 잘못된 통합을 줄인다. |
-| 임박 공연 | 오픈 3일 이내 필터 | 현재 시각부터 72시간 이내 오픈 일정만 표시. 현재 시각과 정확히 72시간 뒤를 포함하고 지난 일정은 제외 | 날짜만 비교하면 자정 전후에 범위가 달라질 수 있어 실제 오픈 시각으로 계산했다. 오늘·7일 필터도 함께 유지해 탐색 범위를 선택할 수 있다. |
-| 정렬 | 오픈일·관심 수·최신 등록순 | 세 가지 정렬 선택 구현. 관심 수는 서버의 익명 브라우저별 등록 수, 최신순은 영속 저장한 서비스 최초 수집 시각 기준 | 임박 일정, 관심이 많은 공연, 새로 발견된 공연을 목적에 맞게 찾도록 했다. 같은 브라우저의 반복 등록과 통합 카드 내 여러 예매처 등록은 중복 집계하지 않는다. 실제 사람 수를 뜻하지는 않는다. |
-| 관심 아티스트 알림 | 이메일·아티스트 등록 후 오픈 24시간 전 이메일 발송 | 서버 구독 저장·이메일 확인·키워드 매칭·매시간 발송 도구·중복 방지·구독 해지 구현. 중간 발표 피드백에 따라 메일 속 해지 링크와 내 알림 관리 페이지(조회·수정·해지) 추가 | 이메일 소유자를 확인해 오등록을 줄이고, 서버에 구독과 발송 이력을 보관해 브라우저를 닫아도 알림을 처리하도록 했다. 매시간 확인 방식이므로 정확히 24시간 전 도착을 보장하지 않으며, 늦게 등록·발견된 일정은 오픈 전 다음 실행에 알린다. |
-| 예매처 이동 | 공연별 예매처 링크 | 통합 카드와 상세 화면에 예매처별 개별 예매·공지 링크 제공 | 공연을 찾은 뒤 다시 검색하는 번거로움을 줄이고, 이용자가 원하는 예매처와 판매 회차를 직접 선택하도록 했다. 포스터·제목은 통합 상세를 열고 예매처 링크는 공식 페이지로 이동한다. |
-| 자동 갱신 | 실행 시간을 명시하지 않음 | 매일 한국시간 06시 예약 활성화 및 10월 27일 06:01 저장 기록 확인. 검증 중 멜론 중복 페이지 오류를 수정하고 수동 갱신으로 4개 예매처 정상 상태 확인 | 수동 확인 부담을 줄이고 일정한 주기로 정보를 갱신하도록 했다. 원본의 페이지 중복으로 전체 수집이 중단되지 않도록 중복 공지 제외 처리를 보완했다. |
-| 시연·검증 | 백지영 공연 선택과 알림 신청. 목록·정렬·중복·메일 수신 검증 | 통합 목록·검색 및 중복 통합·필터와 정렬·관심 저장의 검증 4건에 운영 이메일 구독·공연 알림 수신 검증 추가 | 실제 알림을 바로 확인할 수 있도록 검증 시점에 24시간 이내 오픈하는 테이 공연을 선택했다. 사용자에게 키워드 선택을 위임받았으며, 원래 백지영 시연의 목적이었던 관심 공연 알림 흐름을 확인했다. |
-| 에이전트 역할 | Hermes가 설계·구현·검증 지원 | 현재 구현 작업은 Codex와 진행 | 실제 구현에 사용한 도구를 정확히 기록하기 위해 에이전트 명칭을 Codex로 정정한다. 에이전트는 구현·검증을 지원하고, 사람은 범위와 결과를 판단하는 역할 분담을 유지한다. |
-| 제외 범위 | 구매·결제, 좌석·잔여석, 리뷰·커뮤니티, 추천 알고리즘 제외 | 해당 기능 미구현 | 예매 일정 탐색과 알림이라는 핵심 문제에 개발 범위를 집중하기 위해 구매·좌석·커뮤니티·추천 기능은 기획안대로 제외한다. |
+기획 대비 변경 이유는 [비교표](docs/plan-vs-implementation.md)에 보존했습니다. 이메일 알림·실패 예매처 재시도·운영과 로컬 차이·주요 파일·관리자 부가 기능은 [구현 상세](docs/implementation-details.md)를 참고하세요. 로컬 실행만으로 예약 수집·알림이 생성되지는 않습니다.
 
 ## 구현 검증
 
-공연 탐색부터 이메일 구독 확인·실제 알림 수신까지 검증했습니다. 자동 테스트는 2026-12-06 재실행 기준 **97개** 통과했습니다([실행 로그](docs/evidence/automated-tests-2026-12-06.txt)). 아래 표의 데이터 건수와 각 문서의 수치는 해당 검증 날짜의 기록입니다.
+공연 탐색부터 이메일 구독 확인·실제 알림 수신까지 검증했습니다. 자동 테스트는 2026-12-06 재실행 기준 **101개** 통과했습니다([실행 로그](docs/evidence/automated-tests-2026-12-06-setup.txt)). 아래 표의 데이터 건수와 각 문서의 수치는 해당 검증 날짜의 기록입니다.
 
 | 검증 항목 | 실제 결과 | 근거 |
 |---|---|---|
@@ -221,46 +145,6 @@ npm run admin:node -- refresh
 
 검증 방법·기대 결과·실제 결과·증거를 연결한 [제출용 검증 보고서](docs/validation-summary.md)와 [재현 검증 기록](docs/reproduction.md)을 제공합니다.
 
-## 이메일 알림 동작
-
-이메일과 관심 키워드를 입력하고 확인 메일의 버튼을 누르면 구독이 활성화됩니다. 서버는 매시간 정각에 앞으로 24시간 이내 열리는 공연을 확인해 키워드가 맞는 미발송 일정을 안내합니다. 설정 변경도 이메일 재확인 또는 [내 알림 관리](#중간-발표-피드백-반영-알림-해지-방법)에서 반영하며, 확인 완료 화면·알림 메일의 해지 링크와 관리 페이지에서 구독을 종료할 수 있습니다. 기존 브라우저 데모의 저장값은 자동 이전하지 않습니다.
-
-- 이전 배포(Sites, Gmail)에서 매일 06시 수집과 매시간 알림 예약을 활성화했고, 실제 운영 알림의 발송·수신·중복 방지는 수동 실행으로 검증했습니다([이메일 검증](docs/email-alerts-live.md)).
-- 미니PC 운영에서는 Resend로 발송하며 매시 정각 알림 타이머를 설치했습니다. Resend 테스트 메일 수신은 확인했지만, 미니PC에서 새 구독 확인부터 실제 공연 알림 수신까지의 흐름은 별도 기록이 없습니다([운영 절차](docs/mini-pc-operations.md#resend-활성화-2026-10-28)).
-- 정확히 24시간 전 도착을 보장하지 않으며, 뒤늦게 등록하거나 발견한 일정은 오픈 전 다음 실행에 알립니다. 발송 한도와 오류 처리는 [이메일 구현·운영 안내](docs/email-alerts.md)에 정리했습니다.
-
-## 실패한 예매처 자동 재시도
-
-매시 45분에 실패 예매처만 확인합니다. 실패 후 최소 30분, 재실패 후 60분·120분을 기다린 다음 예약 실행에 재시도하며 최대 3회 후 다음 전체 수집까지 보류합니다. 정상 예매처와 이전 정상 데이터는 유지합니다. 05:45~06:15에는 재시도를 쉬어 오전 6시 전체 수집을 우선합니다. 대상이 없으면 원본 사이트에 요청하지 않습니다. [동작 규칙과 검증 범위](docs/source-retries.md).
-
-## 운영 환경과 로컬의 차이
-
-- **현재 운영(미니PC):** Node.js + SQLite + 파일 스냅샷, Caddy HTTPS. 비밀 설정은 서버의 Git 밖 설정 파일에 있으며, 수집·재시도·알림은 서버 사용자 권한의 CLI와 systemd 타이머로만 실행합니다.
-- **이전 배포(Sites):** Cloudflare D1(`DB`)·R2(`BUCKET`)와 Sites의 인증된 소유자 갱신 도구를 사용했습니다. `.openai/hosting.json`의 프로젝트 ID는 비밀 키가 아니며 접근 권한을 부여하지 않습니다.
-- **로컬 Quick Start:** 로컬 D1·R2 에뮬레이터를 사용하며 메일은 비활성입니다. 저장소를 복제하거나 로컬 서버를 켜는 것만으로 예약 수집·알림이 생성되지 않습니다.
-- 빈 설정으로 실행하면 메일은 전송되지 않습니다. 실제 발송에는 메일 제공자 인증값, 구독 서명 비밀값, 서비스 origin이 필요합니다.
-- 외부 예매처의 차단·구조 변경·공지 삭제로 수집이나 링크 확인이 실패할 수 있습니다.
-
-## 주요 파일
-
-| 경로 | 역할 |
-|---|---|
-| `server/tickets.mjs` | 네 예매처 수집·날짜 처리·실패 시 이전 데이터 보존 |
-| `server/store.ts` | R2 스냅샷 저장·조회 |
-| `server/subscriptions.mjs`, `server/mail.mjs`, `server/gmail.mjs` | 구독 확인·해지·키워드 매칭·중복 방지·메일 발송 |
-| `server/subscription-management.mjs`, `server/management-page.mjs`, `public/management.mjs` | 내 알림 관리(조회·수정·해지) |
-| `server/interest-store.mjs`, `db/`, `drizzle/` | 관심 등록·최초 수집 시각과 DB 스키마 |
-| `server/node/` | 미니PC용 Node HTTP 서버·SQLite 저장소·관리 CLI |
-| `app/api/`, `app/mcp/` | 공개 API와 인증된 운영 도구 |
-| `site-shell.html`, `public/` | 공연 목록·검색·필터·정렬·상세 화면 |
-| `deploy/` | systemd 유닛, Caddy 설정 템플릿, 운영 빌드 의존성 잠금 |
-| `tests/` | 자동 테스트 및 HTTP 검사 |
-| `docs/` | 기획 차이·검증 결과·배포·운영 근거 |
-
-## 관리자 전용 부가 기능
-
-`/admin`(방문·이용 분석)과 `/diary`(일기, 스몰빌)는 **과제 핵심 범위 밖의 운영자 전용 기능**입니다. 관리자 비밀번호로만 접근하며 일반 사용자 기능과 무관합니다. 설명은 [관리자 분석](docs/admin-analytics.md), [일기](docs/diary.md) 문서를 참고하세요.
-
 ## 라이선스와 비밀정보
 
 프로젝트 코드에는 [MIT License](LICENSE)를 적용합니다. 포함된 제삼자 코드의 별도 라이선스([scripts/vite/sites-vite-plugin.LICENSE](scripts/vite/sites-vite-plugin.LICENSE), [vendor/shadcn-tailwind-4.13.0.LICENSE.md](vendor/shadcn-tailwind-4.13.0.LICENSE.md))는 유지합니다. 예매처 로고·공연 포스터·공연 정보의 권리는 각 권리자에게 있으며, 프로젝트의 MIT 라이선스가 해당 콘텐츠의 권리까지 부여하지 않습니다.
@@ -269,12 +153,13 @@ npm run admin:node -- refresh
 
 ## 에이전트 작업 기록
 
-사람은 기능 범위와 우선순위를 정하고, Codex는 구현·검증·문서화를 수행했습니다. 이후 작업에는 Claude Code도 사용했습니다. [전체 협업 기록](docs/agent-work-log.md)에 주요 요청과 결과, 사람이 수정한 내용, 실패 원인과 복구 근거를 연결했습니다.
+사람은 범위·우선순위와 결과를 판단하고 Codex는 구현·검증·문서화를 수행했습니다. 이후 Claude Code도 사용했습니다. 사용자 피드백·실패 복구·검증 한계는 [협업 사례 요약](docs/collaboration-summary.md), [전체 작업 기록](docs/agent-work-log.md)에 보존했습니다.
 
-| 평가 요소 | 실제 협업 사례 |
-|---|---|
-| 에이전트에게 시킨 주요 요청 | 네 예매처 통합, 14일 일정, 로고·포스터·개별 링크, 공연 통합·필터·정렬, 검증과 소스 공개 |
-| 사람이 확인하거나 고친 것 | 변경 이유를 ‘요청에 따라 추가’에서 ‘포스터로 공연을 한눈에 식별’ 등 사용자 편익으로 수정하도록 피드백. Gmail 선택과 구현 우선순위 결정, 구독 확인 버튼 클릭 및 실제 공연 알림 수신 확인 |
-| 막힌 곳과 복구 | 멜론의 페이지 중복 때문에 갱신 실패 → 중복 행 제외와 회귀 테스트 추가 → 수동 갱신으로 네 예매처 정상 확인. 브라우저 라이브러리 누락도 개발 환경 보완 후 검증 재개 |
+## 문서 목록
 
-테스트와 화면 검증은 에이전트가 수행했고, 사용자는 구독 확인 버튼 클릭과 실제 공연 알림 수신을 확인했습니다. YES24 상세 페이지는 자동 브라우저 접속 차단으로 본문 확인이 제한됐습니다. 매시간 예약의 실제 실행 성공은 수동 검증 범위에 포함하지 않았습니다. 구독 해지는 자동 테스트와 격리 환경 브라우저 확인으로 검증했으며, 운영 환경에서 실제 구독을 해지하는 수동 검증은 수행하지 않았습니다.
+- 실행: [setup·수동 명령](docs/local-setup.md), [재현 기록](docs/reproduction.md), [setup 재현 검증](docs/reproduction-2026-12-06-setup.md)
+- 설계·구현: [기획 대비 비교](docs/plan-vs-implementation.md), [구현 상세](docs/implementation-details.md), [알림](docs/email-alerts.md), [재시도](docs/source-retries.md)
+- 피드백: [관심 해제·알림 해지](docs/feedback-unsubscribe.md), [알림 관리](docs/subscription-management.md)
+- 검증: [제출용 보고서](docs/validation-summary.md), [통합](docs/validation-grouping.md), [정렬](docs/validation-sorting.md), [실제 메일](docs/email-alerts-live.md)
+- 운영: [배포](docs/mini-pc-deployment.md), [운영](docs/mini-pc-operations.md), [도메인](docs/domain-activation.md), [공개 보안](docs/public-deployment.md)
+- 협업: [작업 기록](docs/agent-work-log.md), [협업 사례](docs/collaboration-summary.md)

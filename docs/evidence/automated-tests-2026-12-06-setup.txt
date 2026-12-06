@@ -1,0 +1,639 @@
+
+> ticketsignal@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# (node:600427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: collector validates origins/types/events, filters personal-looking searches, and uses trusted catalog labels
+ok 1 - collector validates origins/types/events, filters personal-looking searches, and uses trusted catalog labels
+  ---
+  duration_ms: 39.739398
+  type: 'test'
+  ...
+# Subtest: subscription cohort links cross-day confirmations, deduplicates replays and keeps old cohorts out of denominator
+ok 2 - subscription cohort links cross-day confirmations, deduplicates replays and keeps old cohorts out of denominator
+  ---
+  duration_ms: 3.631953
+  type: 'test'
+  ...
+# Subtest: real subscription lifecycle counts sent confirmations only, ignores replayed unsubscribe and does not store tokens/email
+ok 3 - real subscription lifecycle counts sent confirmations only, ignores replayed unsubscribe and does not store tokens/email
+  ---
+  duration_ms: 21.19511
+  type: 'test'
+  ...
+# Subtest: keywords trim, deduplicate case-insensitively, and omit blanks
+ok 4 - keywords trim, deduplicate case-insensitively, and omit blanks
+  ---
+  duration_ms: 1.943317
+  type: 'test'
+  ...
+# Subtest: subscription rejects invalid email, no keywords and missing consent
+ok 5 - subscription rejects invalid email, no keywords and missing consent
+  ---
+  duration_ms: 0.504919
+  type: 'test'
+  ...
+# Subtest: search supports Korean artist and case-insensitive title with combined filters
+ok 6 - search supports Korean artist and case-insensitive title with combined filters
+  ---
+  duration_ms: 0.383864
+  type: 'test'
+  ...
+# Subtest: favorites and date range actually narrow results
+ok 7 - favorites and date range actually narrow results
+  ---
+  duration_ms: 0.225417
+  type: 'test'
+  ...
+# (node:600434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: git context has only subjects from that KST day, including just after midnight KST
+ok 8 - git context has only subjects from that KST day, including just after midnight KST
+  ---
+  duration_ms: 38.518496
+  type: 'test'
+  ...
+# Subtest: session context reads titles of that day and never conversation text
+ok 9 - session context reads titles of that day and never conversation text
+  ---
+  duration_ms: 36.514249
+  type: 'test'
+  ...
+# Subtest: missing CLI data does not break context
+ok 10 - missing CLI data does not break context
+  ---
+  duration_ms: 22.189411
+  type: 'test'
+  ...
+# Subtest: context includes the current diary and the previous 7 days, not older or future ones
+ok 11 - context includes the current diary and the previous 7 days, not older or future ones
+  ---
+  duration_ms: 3.992502
+  type: 'test'
+  ...
+# Subtest: prompt keeps the latest conversation in order
+ok 12 - prompt keeps the latest conversation in order
+  ---
+  duration_ms: 0.613701
+  type: 'test'
+  ...
+# Subtest: CLI errors and missing output are rejected
+ok 13 - CLI errors and missing output are rejected
+  ---
+  duration_ms: 0.558401
+  type: 'test'
+  ...
+# Subtest: new diary follows the fixed diary/v1 schema in KST
+ok 14 - new diary follows the fixed diary/v1 schema in KST
+  ---
+  duration_ms: 2.083632
+  type: 'test'
+  ...
+# Subtest: KST date rolls over at 15:00 UTC
+ok 15 - KST date rolls over at 15:00 UTC
+  ---
+  duration_ms: 0.4845
+  type: 'test'
+  ...
+# Subtest: date validation rejects traversal and impossible dates
+ok 16 - date validation rejects traversal and impossible dates
+  ---
+  duration_ms: 0.417445
+  type: 'test'
+  ...
+# Subtest: section save replaces only that section
+ok 17 - section save replaces only that section
+  ---
+  duration_ms: 1.82119
+  type: 'test'
+  ...
+# Subtest: edits made in Obsidian survive a save
+ok 18 - edits made in Obsidian survive a save
+  ---
+  duration_ms: 1.733714
+  type: 'test'
+  ...
+# Subtest: saving tags replaces a block list without leaving orphan lines
+ok 19 - saving tags replaces a block list without leaving orphan lines
+  ---
+  duration_ms: 0.504271
+  type: 'test'
+  ...
+# Subtest: Windows line endings do not break section parsing
+ok 20 - Windows line endings do not break section parsing
+  ---
+  duration_ms: 0.63494
+  type: 'test'
+  ...
+# Subtest: a heading typed in an answer cannot create a new section
+ok 21 - a heading typed in an answer cannot create a new section
+  ---
+  duration_ms: 0.450138
+  type: 'test'
+  ...
+# Subtest: tomorrow lines become checkboxes idempotently
+ok 22 - tomorrow lines become checkboxes idempotently
+  ---
+  duration_ms: 1.026749
+  type: 'test'
+  ...
+# Subtest: metadata round-trips, and list input cannot inject YAML
+ok 23 - metadata round-trips, and list input cannot inject YAML
+  ---
+  duration_ms: 1.190864
+  type: 'test'
+  ...
+# Subtest: clearing mood leaves an empty key, not the text null
+ok 24 - clearing mood leaves an empty key, not the text null
+  ---
+  duration_ms: 0.395296
+  type: 'test'
+  ...
+# Subtest: update validation rejects bad input
+ok 25 - update validation rejects bad input
+  ---
+  duration_ms: 1.494726
+  type: 'test'
+  ...
+# Subtest: HTML email supplies explicit action and preserves full fragment token
+ok 26 - HTML email supplies explicit action and preserves full fragment token
+  ---
+  duration_ms: 1.693456
+  type: 'test'
+  ...
+# Subtest: HTML email escapes untrusted text and attribute quotes
+ok 27 - HTML email escapes untrusted text and attribute quotes
+  ---
+  duration_ms: 0.431331
+  type: 'test'
+  ...
+# Subtest: disabled or incomplete credentials block all network requests
+ok 28 - disabled or incomplete credentials block all network requests
+  ---
+  duration_ms: 1.925526
+  type: 'test'
+  ...
+# Subtest: test mode only permits sender and rejects header injection
+ok 29 - test mode only permits sender and rejects header injection
+  ---
+  duration_ms: 0.757028
+  type: 'test'
+  ...
+# Subtest: refreshes token and encodes Korean message with one recipient
+ok 30 - refreshes token and encodes Korean message with one recipient
+  ---
+  duration_ms: 30.151676
+  type: 'test'
+  ...
+# Subtest: authentication failures are redacted and never send a message
+ok 31 - authentication failures are redacted and never send a message
+  ---
+  duration_ms: 0.658542
+  type: 'test'
+  ...
+# Subtest: ambiguous send failure is not retried
+ok 32 - ambiguous send failure is not retried
+  ---
+  duration_ms: 1.014441
+  type: 'test'
+  ...
+# Subtest: live transport permits recipients only in live mode; test transport remains sender-only
+ok 33 - live transport permits recipients only in live mode; test transport remains sender-only
+  ---
+  duration_ms: 1.547639
+  type: 'test'
+  ...
+# Subtest: same performance combines sellers without dropping rounds or links
+ok 34 - same performance combines sellers without dropping rounds or links
+  ---
+  duration_ms: 16.292369
+  type: 'test'
+  ...
+# Subtest: region, season, venue, performance period and opening conflicts remain separate
+ok 35 - region, season, venue, performance period and opening conflicts remain separate
+  ---
+  duration_ms: 1.029583
+  type: 'test'
+  ...
+# Subtest: missing venue cannot bridge two conflicting venues
+ok 36 - missing venue cannot bridge two conflicting venues
+  ---
+  duration_ms: 0.367711
+  type: 'test'
+  ...
+# Subtest: missing dates and generic links do not accidentally combine events
+ok 37 - missing dates and generic links do not accidentally combine events
+  ---
+  duration_ms: 0.408766
+  type: 'test'
+  ...
+# Subtest: filters match a single schedule, detail preserves all schedules, legacy favorite works
+ok 38 - filters match a single schedule, detail preserves all schedules, legacy favorite works
+  ---
+  duration_ms: 0.859569
+  type: 'test'
+  ...
+# Subtest: real snapshot merges Baek Jiyoung sellers and keeps regional tour stops distinct
+ok 39 - real snapshot merges Baek Jiyoung sellers and keeps regional tour stops distinct
+  ---
+  duration_ms: 78.047322
+  type: 'test'
+  ...
+# (node:600492) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: first seen survives refresh and new sale IDs for same product; new product gets actual new time
+ok 40 - first seen survives refresh and new sale IDs for same product; new product gets actual new time
+  ---
+  duration_ms: 2.885893
+  type: 'test'
+  ...
+# Subtest: real SQLite unique keys make repeat saves idempotent; distinct browsers count once per grouped performance
+ok 41 - real SQLite unique keys make repeat saves idempotent; distinct browsers count once per grouped performance
+  ---
+  duration_ms: 4.32981
+  type: 'test'
+  ...
+# Subtest: counts deduplicate a browser when previously separate seller groups merge
+ok 42 - counts deduplicate a browser when previously separate seller groups merge
+  ---
+  duration_ms: 0.956068
+  type: 'test'
+  ...
+# Subtest: snapshot enrichment failure preserves the event feed and explicitly marks timestamps unavailable
+ok 43 - snapshot enrichment failure preserves the event feed and explicitly marks timestamps unavailable
+  ---
+  duration_ms: 0.560312
+  type: 'test'
+  ...
+# Subtest: refresh bootstrap preserves the prior collection time even before first public read
+ok 44 - refresh bootstrap preserves the prior collection time even before first public read
+  ---
+  duration_ms: 1.201119
+  type: 'test'
+  ...
+# Subtest: 14 calendar dates start at Korean midnight, excludes day 14
+ok 45 - 14 calendar dates start at Korean midnight, excludes day 14
+  ---
+  duration_ms: 1.441759
+  type: 'test'
+  ...
+# Subtest: Korean notice formats resolve to explicit timezone
+ok 46 - Korean notice formats resolve to explicit timezone
+  ---
+  duration_ms: 0.600521
+  type: 'test'
+  ...
+# Subtest: NOL multiple presales have separate event IDs and product URL
+ok 47 - NOL multiple presales have separate event IDs and product URL
+  ---
+  duration_ms: 8.987758
+  type: 'test'
+  ...
+# Subtest: YES24 ordinary and presale dates are preserved
+ok 48 - YES24 ordinary and presale dates are preserved
+  ---
+  duration_ms: 4.80705
+  type: 'test'
+  ...
+# Subtest: Melon multi-round detail parsing only uses schedule section
+ok 49 - Melon multi-round detail parsing only uses schedule section
+  ---
+  duration_ms: 1.16925
+  type: 'test'
+  ...
+# Subtest: failed source preserves last good events and timestamp, successful empty clears
+ok 50 - failed source preserves last good events and timestamp, successful empty clears
+  ---
+  duration_ms: 1.120935
+  type: 'test'
+  ...
+# Subtest: missing or unsafe poster URLs remain absent
+ok 51 - missing or unsafe poster URLs remain absent
+  ---
+  duration_ms: 0.31296
+  type: 'test'
+  ...
+# Subtest: overlapping notices across Melon pages are deduplicated without discarding the source
+ok 52 - overlapping notices across Melon pages are deduplicated without discarding the source
+  ---
+  duration_ms: 46.227702
+  type: 'test'
+  ...
+# Subtest: fully repeated full page still fails safely rather than silently returning incomplete data
+ok 53 - fully repeated full page still fails safely rather than silently returning incomplete data
+  ---
+  duration_ms: 6.681325
+  type: 'test'
+  ...
+# Subtest: only explicitly trusted loopback proxy can supply a single valid client IP
+ok 54 - only explicitly trusted loopback proxy can supply a single valid client IP
+  ---
+  duration_ms: 7.615641
+  type: 'test'
+  ...
+# Subtest: rate limiting separates read/write budgets, isolates clients, resets and bounds memory
+ok 55 - rate limiting separates read/write budgets, isolates clients, resets and bounds memory
+  ---
+  duration_ms: 0.57692
+  type: 'test'
+  ...
+# (node:600517) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SQLite migration tracking, atomic batch rollback and persistence across reopen
+ok 56 - SQLite migration tracking, atomic batch rollback and persistence across reopen
+  ---
+  duration_ms: 19.847227
+  type: 'test'
+  ...
+# Subtest: file snapshots survive reopening and refuse paths outside their directory
+ok 57 - file snapshots survive reopening and refuse paths outside their directory
+  ---
+  duration_ms: 10.944058
+  type: 'test'
+  ...
+# (node:600530) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: overlapping full refresh and retry do not run together; lease releases after success
+ok 58 - overlapping full refresh and retry do not run together; lease releases after success
+  ---
+  duration_ms: 6.104385
+  type: 'test'
+  ...
+# Subtest: failed refresh releases lock for later attempt
+ok 59 - failed refresh releases lock for later attempt
+  ---
+  duration_ms: 1.197554
+  type: 'test'
+  ...
+# Subtest: expired owner cannot commit a snapshot
+ok 60 - expired owner cannot commit a snapshot
+  ---
+  duration_ms: 1.080725
+  type: 'test'
+  ...
+# Subtest: Resend test is restricted to configured recipient and live entry rejects test mode
+ok 61 - Resend test is restricted to configured recipient and live entry rejects test mode
+  ---
+  duration_ms: 609.422878
+  type: 'test'
+  ...
+# Subtest: Resend unknown delivery and rejection do not expose response or retry
+ok 62 - Resend unknown delivery and rejection do not expose response or retry
+  ---
+  duration_ms: 1205.003306
+  type: 'test'
+  ...
+# (node:600548) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: setup migrations repeat safely and preserve existing rows
+ok 63 - setup migrations repeat safely and preserve existing rows
+  ---
+  duration_ms: 3.712898
+  type: 'test'
+  ...
+# Subtest: setup orchestration and cleanup: success twice
+ok 64 - setup orchestration and cleanup: success twice
+  ---
+  duration_ms: 5.266257
+  type: 'test'
+  ...
+# Subtest: setup orchestration and cleanup: build
+ok 65 - setup orchestration and cleanup: build
+  ---
+  duration_ms: 2.586998
+  type: 'test'
+  ...
+# Subtest: setup orchestration and cleanup: migration
+ok 66 - setup orchestration and cleanup: migration
+  ---
+  duration_ms: 1.847448
+  type: 'test'
+  ...
+# (node:600549) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cleanDay drops bad ids, unknown kinds and lines from outside the cast
+ok 67 - cleanDay drops bad ids, unknown kinds and lines from outside the cast
+  ---
+  duration_ms: 2.312781
+  type: 'test'
+  ...
+# Subtest: buildWorld gives birth dates, canonical lots, spare lots and merges names
+ok 68 - buildWorld gives birth dates, canonical lots, spare lots and merges names
+  ---
+  duration_ms: 10.364386
+  type: 'test'
+  ...
+# Subtest: spare lots run out without breaking the town
+ok 69 - spare lots run out without breaking the town
+  ---
+  duration_ms: 0.351849
+  type: 'test'
+  ...
+# Smallville build failed: down
+# Subtest: diary text keeps the five sections and tags, and the build reads each changed day once
+ok 70 - diary text keeps the five sections and tags, and the build reads each changed day once
+  ---
+  duration_ms: 25.696961
+  type: 'test'
+  ...
+# Subtest: 72 hours includes now and exact upper boundary; excludes past, +1ms, invalid
+ok 71 - 72 hours includes now and exact upper boundary; excludes past, +1ms, invalid
+  ---
+  duration_ms: 2.038882
+  type: 'test'
+  ...
+# Subtest: three sorts use next visible opening, real counts and first seen with deterministic ties
+ok 72 - three sorts use next visible opening, real counts and first seen with deterministic ties
+  ---
+  duration_ms: 0.515095
+  type: 'test'
+  ...
+# Subtest: daily failure schedules 30 minute retry, success resets failures
+ok 73 - daily failure schedules 30 minute retry, success resets failures
+  ---
+  duration_ms: 1.843007
+  type: 'test'
+  ...
+# Subtest: only failed eligible source fetched; healthy data and full-refresh timestamp preserved
+ok 74 - only failed eligible source fetched; healthy data and full-refresh timestamp preserved
+  ---
+  duration_ms: 28.614994
+  type: 'test'
+  ...
+# Subtest: no eligible failures makes no requests or snapshot changes
+ok 75 - no eligible failures makes no requests or snapshot changes
+  ---
+  duration_ms: 0.244654
+  type: 'test'
+  ...
+# Subtest: three retries back off 30/60/120 minutes then pause until daily collection resets budget
+ok 76 - three retries back off 30/60/120 minutes then pause until daily collection resets budget
+  ---
+  duration_ms: 1.214369
+  type: 'test'
+  ...
+# Subtest: legacy errors without retry metadata use last attempt plus 30 minutes
+ok 77 - legacy errors without retry metadata use last attempt plus 30 minutes
+  ---
+  duration_ms: 0.322748
+  type: 'test'
+  ...
+# Subtest: retry quiet window protects 06:00 daily full refresh
+ok 78 - retry quiet window protects 06:00 daily full refresh
+  ---
+  duration_ms: 0.356693
+  type: 'test'
+  ...
+# Subtest: storage survives reload and clear removes personal information
+ok 79 - storage survives reload and clear removes personal information
+  ---
+  duration_ms: 1.783994
+  type: 'test'
+  ...
+# Subtest: corrupt or blocked browser storage recovers to an empty state
+ok 80 - corrupt or blocked browser storage recovers to an empty state
+  ---
+  duration_ms: 0.396182
+  type: 'test'
+  ...
+# Subtest: user provided HTML is escaped before rendering
+ok 81 - user provided HTML is escaped before rendering
+  ---
+  duration_ms: 0.311615
+  type: 'test'
+  ...
+# Subtest: public repository loads server events and preserves official links
+ok 82 - public repository loads server events and preserves official links
+  ---
+  duration_ms: 18.818558
+  type: 'test'
+  ...
+# (node:600588) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: signed management tokens expire, resist tampering and separate link/session scopes
+ok 83 - signed management tokens expire, resist tampering and separate link/session scopes
+  ---
+  duration_ms: 8.67545
+  type: 'test'
+  ...
+# Subtest: management requires authentication, edits only own data, invalidates pending edits and revokes access after deletion
+ok 84 - management requires authentication, edits only own data, invalidates pending edits and revokes access after deletion
+  ---
+  duration_ms: 41.783283
+  type: 'test'
+  ...
+# Subtest: management email requests do not disclose subscriber existence; throttle duplicate sends and respect shared budget
+ok 85 - management email requests do not disclose subscriber existence; throttle duplicate sends and respect shared budget
+  ---
+  duration_ms: 8.526201
+  type: 'test'
+  ...
+# (node:600594) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: pending does not receive alerts; confirm once activates, replay is harmless; unsubscribe deletes personal data
+ok 86 - pending does not receive alerts; confirm once activates, replay is harmless; unsubscribe deletes personal data
+  ---
+  duration_ms: 20.296202
+  type: 'test'
+  ...
+# Subtest: keyword changes require re-verification and token expires
+ok 87 - keyword changes require re-verification and token expires
+  ---
+  duration_ms: 5.622088
+  type: 'test'
+  ...
+# Subtest: repeat and concurrent runs send once; excludes past, beyond 24h, and nonmatching events
+ok 88 - repeat and concurrent runs send once; excludes past, beyond 24h, and nonmatching events
+  ---
+  duration_ms: 25.544536
+  type: 'test'
+  ...
+# Subtest: stale snapshot and unsubscribed addresses receive no alerts; unknown sends are never automatically retried
+ok 89 - stale snapshot and unsubscribed addresses receive no alerts; unknown sends are never automatically retried
+  ---
+  duration_ms: 7.022322
+  type: 'test'
+  ...
+# Subtest: email cooldown and IP limit stop repeated confirmation email requests
+ok 90 - email cooldown and IP limit stop repeated confirmation email requests
+  ---
+  duration_ms: 6.859422
+  type: 'test'
+  ...
+# Subtest: tampered tokens cannot confirm or unsubscribe; invalid consent and keywords rejected
+ok 91 - tampered tokens cannot confirm or unsubscribe; invalid consent and keywords rejected
+  ---
+  duration_ms: 4.060279
+  type: 'test'
+  ...
+# Subtest: confirming does not reset per-email cooldown
+ok 92 - confirming does not reset per-email cooldown
+  ---
+  duration_ms: 5.806305
+  type: 'test'
+  ...
+# Subtest: same title and opening time at different known venues remain distinct alerts
+ok 93 - same title and opening time at different known venues remain distinct alerts
+  ---
+  duration_ms: 5.875141
+  type: 'test'
+  ...
+# Subtest: exhausted daily quota preserves a previously emailed confirmation token
+ok 94 - exhausted daily quota preserves a previously emailed confirmation token
+  ---
+  duration_ms: 3.933901
+  type: 'test'
+  ...
+# Subtest: venue enrichment and additional seller never resend an already alerted source opening
+ok 95 - venue enrichment and additional seller never resend an already alerted source opening
+  ---
+  duration_ms: 7.026169
+  type: 'test'
+  ...
+# Subtest: Resend quotas stop confirmation without replacing token and postpone unclaimed alerts
+ok 96 - Resend quotas stop confirmation without replacing token and postpone unclaimed alerts
+  ---
+  duration_ms: 5.985156
+  type: 'test'
+  ...
+# Subtest: wikilinks handle aliases, headings and embeds, and skip code and frontmatter
+ok 97 - wikilinks handle aliases, headings and embeds, and skip code and frontmatter
+  ---
+  duration_ms: 2.910831
+  type: 'test'
+  ...
+# Subtest: tags come from frontmatter and body; diary, headings, numbers and code are not tags
+ok 98 - tags come from frontmatter and body; diary, headings, numbers and code are not tags
+  ---
+  duration_ms: 3.51916
+  type: 'test'
+  ...
+# Subtest: graph links wikilinks, tag hubs and diary order without duplicates
+ok 99 - graph links wikilinks, tag hubs and diary order without duplicates
+  ---
+  duration_ms: 9.830388
+  type: 'test'
+  ...
+# Subtest: diary order joins consecutive notes even across gaps
+ok 100 - diary order joins consecutive notes even across gaps
+  ---
+  duration_ms: 0.551294
+  type: 'test'
+  ...
+# Subtest: only real notes inside the vault can be listed or read
+ok 101 - only real notes inside the vault can be listed or read
+  ---
+  duration_ms: 15.532138
+  type: 'test'
+  ...
+1..101
+# tests 101
+# suites 0
+# pass 101
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2327.78588

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Run as kwon in an interactive mini-PC terminal; sudo prompts there, not in chat.
+# Run as the app user in an interactive mini-PC terminal; sudo prompts there, not in chat.
 set -euo pipefail
-cd ~/ticketsignal
+cd "$(dirname "$0")/.."
 if [ "$(id -u)" = 0 ]; then
-  echo 'Run as kwon, without sudo before this script.' >&2
+  echo 'Run as the app user, without sudo before this script.' >&2
   exit 1
 fi
 python3 - <<'PY'
@@ -12,11 +12,11 @@ import hashlib
 expected=Path('deploy/caddy/Caddyfile.before.sha256').read_text().strip()
 if hashlib.sha256(Path('/etc/caddy/Caddyfile').read_bytes()).hexdigest()!=expected:
     raise SystemExit('Caddyfile changed since preparation. Stop and regenerate the candidate before applying.')
-if not Path('~/.config/ticketsignal/server.env').is_file():
+if not (Path.home() / '.config/ticketsignal/server.env').is_file():
     raise SystemExit('Missing app environment file')
 PY
 sudo -v
-sudo caddy validate --config ~/ticketsignal/deploy/caddy/Caddyfile.ticket-signal.co.kr --adapter caddyfile
+sudo caddy validate --config deploy/caddy/Caddyfile.ticket-signal.co.kr --adapter caddyfile
 backup_path="/etc/caddy/Caddyfile.before-ticketsignal-$(date -u +%Y%m%dT%H%M%SZ)"
 sudo cp -a /etc/caddy/Caddyfile "$backup_path"
 sudo install -m 644 deploy/caddy/Caddyfile.ticket-signal.co.kr /etc/caddy/Caddyfile
@@ -30,7 +30,7 @@ python3 - <<'PY'
 from pathlib import Path
 import datetime,os,shutil
 os.umask(0o077)
-p=Path('~/.config/ticketsignal/server.env')
+p=(Path.home() / '.config/ticketsignal/server.env')
 stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 shutil.copy2(p,p.with_name('server.env.before-domain-'+stamp))
 settings={'SITE_ORIGIN':'https://ticket-signal.co.kr','TRUST_PROXY_LOOPBACK':'true'}

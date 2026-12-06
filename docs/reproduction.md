@@ -2,6 +2,8 @@
 
 ## 2026-12-06 재실행
 
+이후 setup 테스트 4개를 추가했으며, 격리 복사본에서 `npm test` 101개 통과·실패 0을 확인했다([실행 로그](evidence/automated-tests-2026-12-06-setup.txt)).
+
 검증일: 2026-12-06. 환경: Ubuntu 24.04.5 LTS, Node.js v22.23.5, npm 10.9.9. 제출 작업 트리의 공개 대상 파일(`git ls-files -co --exclude-standard`)만 `/tmp`의 새 폴더에 복사했다. `node_modules`, `dist`, `.wrangler`, `.env.local`, 운영 데이터와 Git 이력은 복사하지 않았고, README의 명령을 적힌 그대로 실행했다. 메일 설정은 `.env.example` 기본값(`MAIL_MODE=disabled`, `GMAIL_MODE=disabled`)이며 메일은 보내지 않았다. 운영 서비스(포트 4174)와 겹치지 않도록 Node 런타임은 `PORT=4175`와 임시 `TICKETSIGNAL_DATA_DIR`로 실행했다.
 
 ### Quick Start (로컬 Worker)
@@ -18,7 +20,7 @@
 | `node tests/interest-http-check.mjs http://127.0.0.1:4173` 10회 반복 | 10회 모두 통과(각 7개 검사), 실패 0 |
 | 같은 검사 30회 추가 반복(관심·구독 API의 본문 폐기 상한 적용 후) | 30회 모두 통과, 실패 0 |
 
-121건은 포함된 `server/initial-snapshot.json`(2026-12-06 수집)을 검증 당일 날짜로 필터한 결과다. 마지막 일정이 2026-12-18이므로 2026-12-19부터는 0건이 된다. 이때 관심 저장 검사는 원인과 해결 방법을 출력하고 종료 코드 2로 끝나며, `/api/events`가 0건을 돌려주는 모의 서버로 이 동작(메시지 출력, 종료 코드 2)을 확인했다.
+121건은 포함된 `server/initial-snapshot.json`(2026-12-06 기준 수집본)을 검증 당일 날짜로 필터한 결과다. 마지막 일정이 2026-12-18이므로 2026-12-19부터는 0건이 된다. 이때 관심 저장 검사는 원인과 해결 방법을 출력하고 종료 코드 2로 끝나며, `/api/events`가 0건을 돌려주는 모의 서버로 이 동작(메시지 출력, 종료 코드 2)을 확인했다.
 
 ### 최신 데이터 실행 (Node 런타임)
 

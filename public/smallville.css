@@ -1,3 +1,4 @@
+@import url("/diary-demo.css");
 :root{--panel:rgba(92,92,96,.92);--frame:#a9c4e6;--ink:#fff;--muted:#e3e6ec;--paper:#fff;--paper-ink:#1d1d1f;--accent:#ffd34d;--new:#ff6b6b}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;background:#5fa548;color:var(--ink);font:15px/1.5 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden}
@@ -61,3 +62,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;font-size:15px}
  .back{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+body[data-demo] .bar{top:calc(var(--demo-banner-height,75px) + 10px)}
+body[data-demo] .side{top:calc(var(--demo-toolbar-bottom,150px) + 10px)}
+@media(max-width:760px){body[data-demo] .bar{top:calc(var(--demo-banner-height,75px) + 6px)}body[data-demo] .side{top:auto}body[data-demo] .back{display:inline}}

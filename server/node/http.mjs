@@ -1,3 +1,4 @@
+import {demoDiaryPage,demoGraphPage,demoSmallvillePage} from './diary-demo.mjs';
 import {managementPage} from '../management-page.mjs';
 import {managementAPI} from '../subscription-management.mjs';
 import {sendEmail} from '../mail.mjs';
@@ -25,7 +26,8 @@ if(trustProxy&&!isLoopback(host))throw Error('Trusted proxy mode requires a loop
 const rateLimit=createRateLimiter();
 const analyticsLimit=createRateLimiter({writeLimit:60});
 const allowedHost=new URL(origin).host;
-const routes=new Map([['/email/manage',{GET:managementPage}],['/api/subscription-management',{POST:managementAPI(env.DB,env,m=>sendEmail(env,m))}],['/api/analytics',{POST:async r=>analytics.receive(r,groupEvents((await publicSnapshot()).events))}],['/admin',{GET:adminPage,POST:adminPage}],['/diary',{GET:diaryPage,POST:diaryPage}],['/diary/graph',{GET:graphPage}],['/diary/smallville',{GET:smallvillePage}],['/',home],['/api/events',events],['/api/interests',interests],['/api/subscriptions',subscriptions],['/email/confirm',confirm],['/email/unsubscribe',unsubscribe]]);
+const PRIVATE_PATHS=new Set(['/admin','/diary','/diary/graph','/diary/smallville','/api/analytics']);
+const routes=new Map([['/diary/demo',{GET:demoDiaryPage}],['/diary/demo/graph',{GET:demoGraphPage}],['/diary/demo/smallville',{GET:demoSmallvillePage}],['/email/manage',{GET:managementPage}],['/api/subscription-management',{POST:managementAPI(env.DB,env,m=>sendEmail(env,m))}],['/api/analytics',{POST:async r=>analytics.receive(r,groupEvents((await publicSnapshot()).events))}],['/admin',{GET:adminPage,POST:adminPage}],['/diary',{GET:diaryPage,POST:diaryPage}],['/diary/graph',{GET:graphPage}],['/diary/smallville',{GET:smallvillePage}],['/',home],['/api/events',events],['/api/interests',interests],['/api/subscriptions',subscriptions],['/email/confirm',confirm],['/email/unsubscribe',unsubscribe]]);
 const publicDir=resolve('public');
 const mime={'.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.html':'text/html; charset=utf-8'};
 const server=createServer(async(req,res)=>{
@@ -39,7 +41,7 @@ const server=createServer(async(req,res)=>{
   if(!limit.allowed){res.writeHead(429,{'content-type':'application/json','cache-control':'no-store','retry-after':String(limit.retryAfter)});res.end(JSON.stringify({error:'요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.'}));return;}
   let path;try{path=new URL(req.url,'http://localhost').pathname;decodeURIComponent(path);}catch{res.writeHead(400);res.end('Bad request');return;}
   const method=req.method||'GET',handlers=routes.get(path);
-  if(handlers&&path!=='/admin'&&path!=='/diary'&&path!=='/diary/graph'&&path!=='/diary/smallville'&&path!=='/api/analytics'){const started=Date.now();res.once('finish',()=>{recordTraffic({path,method,status:res.statusCode,duration:Date.now()-started,ip:client,ua:String(req.headers['user-agent']||'')}).catch(()=>console.error('Analytics write failed'));});}
+  if(handlers&&!PRIVATE_PATHS.has(path)){const started=Date.now();res.once('finish',()=>{recordTraffic({path,method,status:res.statusCode,duration:Date.now()-started,ip:client,ua:String(req.headers['user-agent']||'')}).catch(()=>console.error('Analytics write failed'));});}
   let response;
   if(handlers){
    const handler=handlers[method==='HEAD'?'GET':method];

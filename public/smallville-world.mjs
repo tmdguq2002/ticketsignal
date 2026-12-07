@@ -39,7 +39,8 @@ export const ROADS = [
   {x: 21, y: 2, w: 2, h: 31}, {x: 42, y: 2, w: 2, h: 31},
 ];
 
-// Drawn from the diary entries of 2026-11-07..27. They exist on the map only once a day mentions them.
+// Generic defaults only: personal names and descriptions live in <vault>/.smallville/canon.json (see mergeCanon).
+// Lots are fixed by the map; a user canon can rename a place or take over a lot with its own id.
 export const PLACES = [
   {id: 'home', name: '우리 집', kind: 'home', lot: 0, note: '하루를 시작하고 마무리하는 집.'},
   {id: 'friend-house', name: '친구네 집', kind: 'home', lot: 1, note: '가까운 친구가 사는 집.'},
@@ -64,19 +65,51 @@ export const CHARACTERS = [
   {id: 'claude', name: 'Claude', kind: 'ai', role: '글과 코드를 함께 만드는 AI.', look: {body: '#d97757', screen: '#fbe3d6'}},
   {id: 'codex', name: 'Codex', kind: 'ai', role: '다른 방식으로 만들어 비교해 보는 AI.', look: {body: '#3c3c46', screen: '#c9d1ff'}},
   {id: 'hermes', name: '헤르메스', kind: 'ai', role: '메신저로 알림을 보내는 에이전트.', look: {body: '#d4a72c', screen: '#fff1c2'}},
-  {id: 'friend-a', name: '친구A', kind: 'person', role: '함께 시간을 보낸 사람.', look: {hair: '#4a3020', skin: '#eec39a', shirt: '#d9534f', pants: '#394150'}},
-  {id: 'friend-d', name: '친구D', kind: 'person', role: '함께 시간을 보낸 사람.', look: {hair: '#1d1d1d', skin: '#f0c8a0', shirt: '#f0a830', pants: '#4a3b2e'}},
-  {id: 'friend-b', name: '친구B', kind: 'person', role: '함께 시간을 보낸 사람.', look: {hair: '#33261c', skin: '#e8b98f', shirt: '#4caf7a', pants: '#2c3a4a'}},
-  {id: 'friend-c', name: '친구C', kind: 'person', role: '함께 시간을 보낸 사람.', look: {hair: '#262626', skin: '#e9bd94', shirt: '#7b5ea7', pants: '#33302c'}},
-  {id: 'coworker', name: '동료', kind: 'person', role: '함께 시간을 보낸 사람.', look: {hair: '#5a3b26', skin: '#f3cfa8', shirt: '#e58fb0', pants: '#3b3b48'}},
-  {id: 'singer', name: '루온', kind: 'person', role: '함께 시간을 보낸 사람.', look: {hair: '#111111', skin: '#e0b088', shirt: '#151515', pants: '#151515'}},
 ];
+export const DEFAULT_CANON = {places: PLACES, characters: CHARACTERS};
 
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const LIMITS = {places: 8, characters: 10, scenes: 8, lines: 4, cast: 6};
 const text = (value, max) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
-const canonPlace = new Map(PLACES.map(place => [place.id, place]));
-const canonCharacter = new Map(CHARACTERS.map(character => [character.id, character]));
+const COLOR = /^#[0-9a-f]{6}$/;
+const MAX_CHARACTERS = 30;
+
+// Merges a user canon ({places, characters} from canon.json) over base. Pure; invalid entries are dropped and counted.
+// Places: same id -> name/kind/note replaced, lot kept. New id + a base lot -> replaces that lot's entry (first claim wins).
+// New id without a base lot -> ignored (lots come from the map). Characters: same id -> replaced, new id -> added (max 30).
+export function mergeCanon(base = DEFAULT_CANON, user = {}) {
+  let ignored = 0;
+  const drop = () => { ignored++; return null; };
+  const places = base.places.map(place => ({...place}));
+  const claimed = new Set();
+  for (const raw of Array.isArray(user?.places) ? user.places : []) {
+    if (!raw || typeof raw !== 'object' || !ID.test(raw.id) || (raw.kind !== undefined && !KINDS.includes(raw.kind))) { drop(); continue; }
+    const name = text(raw.name, 30), note = text(raw.note, 120);
+    const index = places.findIndex(place => place.id === raw.id);
+    if (index >= 0) {
+      if (claimed.has(places[index].lot)) { drop(); continue; }
+      claimed.add(places[index].lot);
+      places[index] = {...places[index], ...(name && {name}), ...(raw.kind && {kind: raw.kind}), ...(note && {note})};
+      continue;
+    }
+    const slot = Number.isInteger(raw.lot) ? places.findIndex(place => place.lot === raw.lot) : -1;
+    if (slot < 0 || claimed.has(raw.lot) || !name) { drop(); continue; }
+    claimed.add(raw.lot);
+    places[slot] = {id: raw.id, name, kind: raw.kind || places[slot].kind, lot: raw.lot, note};
+  }
+  const characters = base.characters.map(character => ({...character}));
+  for (const raw of Array.isArray(user?.characters) ? user.characters : []) {
+    const look = raw?.look;
+    const badLook = look !== undefined && (!look || typeof look !== 'object' || Array.isArray(look) || !Object.values(look).every(value => typeof value === 'string' && COLOR.test(value)));
+    if (!raw || typeof raw !== 'object' || !ID.test(raw.id) || (raw.kind !== undefined && raw.kind !== 'person' && raw.kind !== 'ai') || badLook) { drop(); continue; }
+    const name = text(raw.name, 30), role = text(raw.role, 120);
+    const index = characters.findIndex(character => character.id === raw.id);
+    if (index >= 0) { characters[index] = {...characters[index], ...(name && {name}), ...(raw.kind && {kind: raw.kind}), ...(role && {role}), ...(look && {look: {...look}})}; continue; }
+    if (!name || characters.length >= MAX_CHARACTERS) { drop(); continue; }
+    characters.push({id: raw.id, name, kind: raw.kind || 'person', role, look: look ? {...look} : null});
+  }
+  return {places, characters, ignored};
+}
 
 // Validates one day of AI output. Unknown shapes are dropped rather than trusted.
 export function cleanDay(raw) {
@@ -96,7 +129,9 @@ export function cleanDay(raw) {
 }
 
 // days: [{date, summary, data}] in any order -> merged town as of every date.
-export function buildWorld(days) {
+export function buildWorld(days, canon = DEFAULT_CANON) {
+  const canonPlace = new Map(canon.places.map(place => [place.id, place]));
+  const canonCharacter = new Map(canon.characters.map(character => [character.id, character]));
   const places = new Map(), characters = new Map(), out = [];
   const free = [...SPARE_LOTS];
   const byName = (map, name) => [...map.values()].find(item => item.name === name);

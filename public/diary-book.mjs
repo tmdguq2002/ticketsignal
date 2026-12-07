@@ -1,3 +1,4 @@
+import {BASE, DEMO, lockDemoControls} from './diary-demo.mjs';
 const $ = id => document.getElementById(id);
 const REQUEST_LIMIT = 7900; // Caddy rejects bodies over 8KB before they reach the app.
 const POLL_MS = 1500, POLL_LIMIT = 100;
@@ -20,18 +21,20 @@ let busy = false, saving = false, retry = null, readyShown = false, loadToken = 
 
 /* ── server ─────────────────────────────────── */
 async function post(body) {
-  const response = await fetch('/diary', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  if (DEMO) throw Error('체험 모드에서는 저장할 수 없어요.');
+  const response = await fetch(BASE, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
   const result = await response.json().catch(() => ({}));
-  if (response.status === 401) throw Error('로그인이 만료되었어요. 탭을 닫지 말고 새 탭에서 /admin에 로그인한 뒤 다시 시도해 주세요.');
+  if (response.status === 401 && !DEMO) throw Error('로그인이 만료되었어요. 탭을 닫지 말고 새 탭에서 /admin에 로그인한 뒤 다시 시도해 주세요.');
   if (!response.ok) throw Error(result.error || '요청을 처리하지 못했어요.');
   return result;
 }
 
 async function poll(id) {
+  if (DEMO) throw Error('체험 모드에서는 AI 대화를 사용할 수 없어요.');
   for (let i = 0; i < POLL_LIMIT; i++) {
     await wait(POLL_MS);
-    const response = await fetch('/diary?format=job&id=' + id);
-    if (response.status === 401) throw Error('로그인이 만료되었어요. 새 탭에서 /admin에 로그인한 뒤 다시 시도해 주세요.');
+    const response = await fetch(BASE + '?format=job&id=' + id);
+    if (response.status === 401 && !DEMO) throw Error('로그인이 만료되었어요. 새 탭에서 /admin에 로그인한 뒤 다시 시도해 주세요.');
     if (!response.ok) break;
     const job = await response.json();
     if (job.status === 'done') return job.result;
@@ -43,8 +46,8 @@ async function poll(id) {
 async function fetchDay(day) {
   const query = new URLSearchParams({format: 'json'});
   if (day) query.set('date', day);
-  const response = await fetch('/diary?' + query);
-  if (response.status === 401) { location.href = '/admin?next=/diary'; return null; }
+  const response = await fetch(BASE + '?' + query);
+  if (response.status === 401 && !DEMO) { location.href = '/admin?next=' + encodeURIComponent(BASE); return null; }
   if (!response.ok) throw Error('load failed');
   return response.json();
 }
@@ -174,10 +177,10 @@ function showReady() {
 
 function setBusy(value, message = '') {
   busy = value;
-  for (const id of ['start', 'send', 'draft', 'retry']) $(id).disabled = value;
-  for (const button of $('log').querySelectorAll('.ready button')) button.disabled = value;
+  for (const id of ['start', 'send', 'draft', 'retry']) $(id).disabled = DEMO || value;
+  for (const button of $('log').querySelectorAll('.ready button')) button.disabled = DEMO || value;
   if (!value) showTyping(false);
-  setStatus(message);
+  setStatus(DEMO ? '체험 모드에서는 저장·AI 대화가 꺼져 있어요.' : message);
   if (value) $('retry').hidden = true;
 }
 
@@ -210,6 +213,7 @@ function receive(result) {
 }
 
 async function requestReply(text) {
+  if (DEMO) return;
   setBusy(true, '질문을 생각하고 있어요…');
   showTyping(true);
   try {
@@ -222,6 +226,7 @@ async function requestReply(text) {
 }
 
 async function send() {
+  if (DEMO) return;
   const text = $('input').value.trim();
   if (busy || !text || !countInput()) return;
   setBusy(true, '보내는 중…');
@@ -246,6 +251,7 @@ async function send() {
 }
 
 async function makeDraft() {
+  if (DEMO) return;
   if (busy) return;
   const forDate = date;
   setBusy(true, '대화를 페이지로 정리하고 있어요…');
@@ -304,9 +310,11 @@ function renderTags() {
     chip.append(remove);
     return chip;
   }), input);
+  lockDemoControls();
 }
 
 function addTag() {
+  if (DEMO) return;
   const input = $('tag-input');
   const tags = cleanTags([...work.tags, input.value]);
   input.value = '';
@@ -398,6 +406,7 @@ function renderSections() {
     showSectionCount(count, id);
     return wrap;
   }));
+  lockDemoControls();
 }
 
 function updateState() {
@@ -409,6 +418,7 @@ function updateState() {
   else if (keys.length) { pill.className = 'pill edited'; pill.textContent = '수정 중'; hint.textContent = `${filled} / ${data.fields.length} 섹션 작성`; }
   else if (data.exists) { pill.className = 'pill saved'; pill.textContent = '저장됨'; hint.textContent = `${filled} / ${data.fields.length} 섹션 · Diary/${date}.md`; }
   else { pill.className = 'pill empty'; pill.textContent = '빈 페이지'; hint.textContent = '아직 아무것도 쓰지 않았어요.'; }
+  if (DEMO) { pill.textContent = data.exists ? '체험 · 읽기 전용' : '샘플 없음'; hint.textContent = '가상 샘플을 읽고 날짜별 기록을 둘러보세요.'; }
   $('tab-dot').hidden = !keys.length;
   if (saving) return;
   $('savebar').hidden = !keys.length && !saveError;
@@ -420,6 +430,7 @@ function updateState() {
 const keyName = key => key === 'tags' ? '태그' : data.fields.find(field => field.id === key).title;
 
 async function save() {
+  if (DEMO) return;
   const keys = changedKeys();
   if (saving || !keys.length) return;
   const over = keys.find(key => key !== 'tags' && !withinLimit(work[key], {section: key}));
@@ -461,6 +472,7 @@ async function save() {
 }
 
 function discard() {
+  if (DEMO) return;
   if (saving || !confirm('저장하지 않은 변경을 모두 되돌릴까요?')) return;
   work = clone(saved);
   draftKeys = new Set();
@@ -471,6 +483,7 @@ function discard() {
 }
 
 function writeDirectly() {
+  if (DEMO) return;
   if (innerWidth <= 860) setTab('page');
   const first = $('field-summary') || $('sections').querySelector('input,textarea');
   first?.focus();
@@ -576,7 +589,7 @@ async function openReader(day) {
   open.type = 'button';
   open.addEventListener('click', () => { $('reader').close(); go(day); scrollTo({top: 0, behavior: 'smooth'}); });
   const raw = el('a', '', 'Markdown 원문');
-  raw.href = `/diary?date=${day}&format=md`;
+  raw.href = `${BASE}?date=${day}&format=md`;
   raw.target = '_blank';
   raw.rel = 'noopener';
   footer.append(open, el('span', 'spacer'), raw);
@@ -584,8 +597,8 @@ async function openReader(day) {
   if (!$('reader').open) $('reader').showModal();
   // Bodies load on each open so Obsidian edits show up.
   try {
-    const response = await fetch(`/diary?date=${day}&format=md`);
-    if (response.status === 401) throw Error('로그인이 만료되었어요. 새 탭에서 /admin에 로그인해 주세요.');
+    const response = await fetch(`${BASE}?date=${day}&format=md`);
+    if (response.status === 401 && !DEMO) throw Error('로그인이 만료되었어요. 새 탭에서 /admin에 로그인해 주세요.');
     if (!response.ok) throw Error('일기를 불러오지 못했어요. 다시 열어 주세요.');
     const {tags, blocks} = readMarkdown(await response.text());
     const parts = [];
@@ -627,7 +640,7 @@ function show(next) {
   $('intro').hidden = chatting;
   $('conversation').hidden = !chatting;
   for (const message of data.messages) addMessage(message.role, message.text, message.at);
-  if (chatting && data.messages.at(-1).role === 'user') fail(Error('마지막 메시지에 아직 답을 받지 못했어요.'), () => requestReply());
+  if (!DEMO && chatting && data.messages.at(-1).role === 'user') fail(Error('마지막 메시지에 아직 답을 받지 못했어요.'), () => requestReply());
   countInput();
   renderStrip();
   renderTags();
@@ -645,7 +658,7 @@ async function go(day) {
     const next = await fetchDay(day);
     if (!next || token !== loadToken) return;
     show(next);
-    history.replaceState(null, '', '/diary?date=' + date);
+    history.replaceState(null, '', BASE + '?date=' + date);
   } catch {
     toast('일기를 불러오지 못했어요.');
   }
@@ -659,6 +672,8 @@ function toast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => box.classList.remove('show'), 1800);
 }
+
+lockDemoControls();
 
 $('start').addEventListener('click', () => { showConversation(); requestReply(); });
 $('send').addEventListener('click', send);

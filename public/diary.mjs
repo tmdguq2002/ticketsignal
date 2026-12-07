@@ -1,3 +1,4 @@
+import {BASE, DEMO, lockDemoControls} from './diary-demo.mjs';
 const $ = id => document.getElementById(id);
 const REQUEST_LIMIT = 7900; // Caddy rejects bodies over 8KB before they reach the app.
 const POLL_MS = 1500, POLL_LIMIT = 100;
@@ -27,18 +28,20 @@ function showCount(element, text, extra) {
 }
 
 async function post(body) {
-  const response = await fetch('/diary', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  if (DEMO) throw Error('체험 모드에서는 저장할 수 없어요.');
+  const response = await fetch(BASE, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
   const result = await response.json().catch(() => ({}));
-  if (response.status === 401) throw Error('로그인이 만료되었어요. 탭을 닫지 말고 새 탭에서 /admin에 로그인한 뒤 다시 시도해 주세요.');
+  if (response.status === 401 && !DEMO) throw Error('로그인이 만료되었어요. 탭을 닫지 말고 새 탭에서 /admin에 로그인한 뒤 다시 시도해 주세요.');
   if (!response.ok) throw Error(result.error || '요청을 처리하지 못했어요.');
   return result;
 }
 
 async function poll(id) {
+  if (DEMO) throw Error('체험 모드에서는 AI 대화를 사용할 수 없어요.');
   for (let i = 0; i < POLL_LIMIT; i++) {
     await wait(POLL_MS);
-    const response = await fetch('/diary?format=job&id=' + id);
-    if (response.status === 401) throw Error('로그인이 만료되었어요. 새 탭에서 /admin에 로그인한 뒤 다시 시도해 주세요.');
+    const response = await fetch(BASE + '?format=job&id=' + id);
+    if (response.status === 401 && !DEMO) throw Error('로그인이 만료되었어요. 새 탭에서 /admin에 로그인한 뒤 다시 시도해 주세요.');
     if (!response.ok) break;
     const job = await response.json();
     if (job.status === 'done') return job.result;
@@ -49,8 +52,8 @@ async function poll(id) {
 
 function setBusy(value, message = '') {
   busy = value;
-  for (const id of ['start', 'send', 'draft', 'retry']) $(id).disabled = value;
-  setStatus('chat-status', message);
+  for (const id of ['start', 'send', 'draft', 'retry']) $(id).disabled = DEMO || value;
+  setStatus('chat-status', DEMO ? '체험 모드에서는 저장·AI 대화가 꺼져 있어요.' : message);
   if (value) $('retry').hidden = true;
 }
 
@@ -75,6 +78,7 @@ function showConversation() {
 }
 
 async function requestReply(text) {
+  if (DEMO) return;
   setBusy(true, '질문을 생각하고 있어요…');
   try {
     const started = await post({date: data.date, action: 'chat', ...(text === undefined ? {} : {text})});
@@ -89,6 +93,7 @@ async function requestReply(text) {
 }
 
 async function send() {
+  if (DEMO) return;
   const text = $('input').value.trim();
   if (busy || !text || !showCount($('input-count'), text, {action: 'chat'})) return;
   setBusy(true, '보내는 중…');
@@ -132,6 +137,7 @@ function openEditor(draft) {
     update();
     return [label, input, count];
   }));
+  lockDemoControls();
   $('editor').hidden = false;
   dirty = Boolean(draft);
   setStatus('save-status', '');
@@ -141,6 +147,7 @@ function openEditor(draft) {
 }
 
 async function makeDraft() {
+  if (DEMO) return;
   if (busy) return;
   setBusy(true, '대화를 일기로 정리하고 있어요…');
   try {
@@ -155,6 +162,7 @@ async function makeDraft() {
 }
 
 async function saveEditor() {
+  if (DEMO) return;
   const button = $('save');
   const edits = data.fields.map(field => ({section: field.id, text: $('field-' + field.id).value}));
   if (edits.some(edit => !withinLimit(edit.text, {section: edit.section}))) return setStatus('save-status', '너무 긴 항목을 줄여 주세요. 아직 저장되지 않았어요.', true);
@@ -187,15 +195,15 @@ async function loadEntry(date, body) {
   pre.textContent = '불러오는 중…';
   body.replaceChildren(pre);
   try {
-    const response = await fetch(`/diary?date=${date}&format=md`);
+    const response = await fetch(`${BASE}?date=${date}&format=md`);
     if (!response.ok) throw Error('load failed');
     pre.textContent = await response.text();
     const links = document.createElement('div');
     links.className = 'entry-links';
-    const raw = link(`/diary?date=${date}&format=md`, 'Markdown 원문');
+    const raw = link(`${BASE}?date=${date}&format=md`, 'Markdown 원문');
     raw.target = '_blank';
     raw.rel = 'noopener';
-    links.append(link('/diary?date=' + date, '이 날짜 열기'), raw);
+    links.append(link(BASE + '?date=' + date, '이 날짜 열기'), raw);
     body.append(links);
   } catch {
     pre.textContent = '일기를 불러오지 못했어요. 다시 펼쳐 주세요.';
@@ -227,12 +235,14 @@ function renderEntries() {
 async function reload() {
   const query = new URLSearchParams({format: 'json'});
   if (requested) query.set('date', requested);
-  const response = await fetch('/diary?' + query);
-  if (response.status === 401) { location.href = '/admin?next=/diary'; return false; }
+  const response = await fetch(BASE + '?' + query);
+  if (response.status === 401 && !DEMO) { location.href = '/admin?next=' + encodeURIComponent(BASE); return false; }
   if (!response.ok) throw Error('load failed');
   data = await response.json();
   return true;
 }
+
+lockDemoControls();
 
 $('start').addEventListener('click', () => { showConversation(); requestReply(); });
 $('send').addEventListener('click', send);
@@ -244,7 +254,7 @@ $('input').addEventListener('input', () => showCount($('input-count'), $('input'
 // Enter is left alone for line breaks and Korean IME composition; Ctrl/Cmd+Enter sends.
 $('input').addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) { event.preventDefault(); send(); } });
 $('tags').addEventListener('input', () => { dirty = true; });
-$('date').addEventListener('change', () => { if ($('date').value) location.href = '/diary?date=' + $('date').value; });
+$('date').addEventListener('change', () => { if ($('date').value) location.href = BASE + '?date=' + $('date').value; });
 addEventListener('beforeunload', event => { if (dirty || $('input').value.trim()) event.preventDefault(); });
 
 try {
@@ -257,7 +267,7 @@ try {
     if (data.messages.length) {
       showConversation();
       for (const message of data.messages) addMessage(message.role, message.text);
-      if (data.messages.at(-1).role === 'user') fail(Error('마지막 메시지에 아직 답을 받지 못했어요.'), () => requestReply());
+      if (!DEMO && data.messages.at(-1).role === 'user') fail(Error('마지막 메시지에 아직 답을 받지 못했어요.'), () => requestReply());
     }
     showCount($('input-count'), '', {action: 'chat'});
     renderEntries();

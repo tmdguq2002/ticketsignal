@@ -1,3 +1,4 @@
+import {BASE, DEMO} from './diary-demo.mjs';
 import {LOTS, MAP_H, MAP_W, ROADS, SPARE_LOTS, TILE, TIME_LABEL} from './smallville-world.mjs';
 
 const $ = id => document.getElementById(id);
@@ -531,8 +532,8 @@ let pollTimer = null;
 async function load() {
   clearTimeout(pollTimer);
   try {
-    const response = await fetch('/diary/smallville?format=json', {headers: {accept: 'application/json'}});
-    if (response.status === 401) { location.href = '/admin?next=/diary/smallville'; return; }
+    const response = await fetch(BASE + '/smallville?format=json', {headers: {accept: 'application/json'}});
+    if (response.status === 401 && !DEMO) { location.href = '/admin?next=' + encodeURIComponent(BASE + '/smallville'); return; }
     const text = await response.text(), data = JSON.parse(text);
     if (!response.ok) throw Error(data.error || '불러오지 못했어요.');
     const changed = JSON.stringify(data.town) !== raw, wasLatest = dayIndex === town.days.length - 1, hadPending = pending.length > 0;
@@ -543,8 +544,8 @@ async function load() {
       fillDays(); setupDay();
     } else if (hadPending !== pending.length > 0) setupDay();
     renderStatus();
-    if (pending.length) pollTimer = setTimeout(load, 6000);
-  } catch (error) { $('status').textContent = error.message || '불러오지 못했어요.'; pollTimer = setTimeout(load, 15000); }
+    if (!DEMO && pending.length) pollTimer = setTimeout(load, 6000);
+  } catch (error) { $('status').textContent = error.message || '불러오지 못했어요.'; if (!DEMO) pollTimer = setTimeout(load, 15000); }
 }
 
 if (innerWidth <= 760) { $('side').classList.add('folded'); $('fold').setAttribute('aria-expanded', 'false'); }

@@ -1,0 +1,1183 @@
+{
+  "version": 1,
+  "days": {
+    "2026-11-01": {
+      "hash": "890371e13ad56c83bbe2bd7ca1496280b2cf295e9456ee611592424184dd06ea",
+      "at": "2026-11-01T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "harin",
+            "name": "하린",
+            "kind": "person",
+            "role": "함께 공연을 준비하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "home",
+            "cast": [
+              "me",
+              "harin"
+            ],
+            "emoji": "✨",
+            "caption": "관심 아티스트를 등록했다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "작은 약속이 생겨 설렌다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "관심사를 적어 두면 기다리는 시간도 즐겁다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-02": {
+      "hash": "97abdc7efb15f272992a6f74f3b4dbe1c0a981fe1c4a635eb29b854a7609edac",
+      "at": "2026-11-02T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "pickle",
+            "name": "피클",
+            "kind": "ai",
+            "role": "이야기 속 가상의 AI 비서."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "home",
+            "cast": [
+              "me",
+              "pickle"
+            ],
+            "emoji": "✨",
+            "caption": "피클과 알림 설정을 점검했다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "놓칠까 걱정했지만 차분해졌다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "키워드는 밴드 이름처럼 구체적으로 쓰자."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-04": {
+      "hash": "259cb0d3842f290f498589e8f7ab3576f2613263b38604862426d024b3a80260",
+      "at": "2026-11-04T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "afternoon-cafe",
+            "name": "카페 오후세시",
+            "kind": "cafe",
+            "note": "친구들과 약속을 정하는 가상의 카페."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "harin",
+            "name": "하린",
+            "kind": "person",
+            "role": "함께 공연을 준비하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "afternoon-cafe",
+            "cast": [
+              "me",
+              "harin"
+            ],
+            "emoji": "✨",
+            "caption": "하린과 공연 날짜를 맞췄다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "함께 준비하니 든든하다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "예산과 날짜를 먼저 맞추면 선택이 편하다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-05": {
+      "hash": "5625bd91deb249c4a07953cb399c2f194e0c4cf2ca94fb29294bfadd19406dac",
+      "at": "2026-11-05T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "office",
+            "name": "구름문구 회사",
+            "kind": "office",
+            "note": "윤서가 다니는 가상의 회사."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "office",
+            "cast": [
+              "me"
+            ],
+            "emoji": "✨",
+            "caption": "오픈 알림 메일이 도착했다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "기대와 긴장이 함께 왔다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "메일 알림을 일정으로 옮겨야 잊지 않는다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-07": {
+      "hash": "cf01c7f723e5b3a97ad296ba051b50ca1ea4ca41ba5a0e57cdfaa2e1131bf3a5",
+      "at": "2026-11-07T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "doyun",
+            "name": "도윤",
+            "kind": "person",
+            "role": "함께 노래를 연습하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "home",
+            "cast": [
+              "me",
+              "doyun"
+            ],
+            "emoji": "✨",
+            "caption": "예매 동선을 연습했다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "준비할수록 마음이 가벼워진다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "한 가지 좌석만 고집하지 말자."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-08": {
+      "hash": "e1729f59d2c720882fd21d98433adb2bb742f4ef436ea32112b173282651b8b5",
+      "at": "2026-11-08T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "river-studio",
+            "name": "강변 연습실",
+            "kind": "leisure",
+            "note": "노래를 연습하는 가상의 공간."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "doyun",
+            "name": "도윤",
+            "kind": "person",
+            "role": "함께 노래를 연습하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "river-studio",
+            "cast": [
+              "me",
+              "doyun"
+            ],
+            "emoji": "✨",
+            "caption": "노래를 맞추며 기다렸다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "서툴러도 같이 부르니 즐겁다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "반복해서 들으면 작은 소리도 들린다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-10": {
+      "hash": "d2f9448a9af31a21ad5742039a3ca969c7eacb52f41cbbbd2e9e4cc284a16763",
+      "at": "2026-11-10T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "harin",
+            "name": "하린",
+            "kind": "person",
+            "role": "함께 공연을 준비하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "home",
+            "cast": [
+              "me",
+              "harin"
+            ],
+            "emoji": "✨",
+            "caption": "첫 대기열에서 아쉬움을 배웠다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "아쉽지만 다시 시도하고 싶다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "실패한 화면을 오래 붙잡기보다 다음 기회를 준비하자."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-11": {
+      "hash": "a094003ef48b63a70e0af3f7de96fb5aae05bc82d730ae3c68d0933d807b83e2",
+      "at": "2026-11-11T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "office",
+            "name": "구름문구 회사",
+            "kind": "office",
+            "note": "윤서가 다니는 가상의 회사."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "pickle",
+            "name": "피클",
+            "kind": "ai",
+            "role": "이야기 속 가상의 AI 비서."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "office",
+            "cast": [
+              "me",
+              "pickle"
+            ],
+            "emoji": "✨",
+            "caption": "실패한 예매를 차분히 돌아봤다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "실망이 조금 가라앉았다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "기다리는 동안 할 수 있는 일부터 하자."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-13": {
+      "hash": "552442a8111384b9fef956c752f9e9a7682d84d06e24339092b53c7433fb80b8",
+      "at": "2026-11-13T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "harin",
+            "name": "하린",
+            "kind": "person",
+            "role": "함께 공연을 준비하는 가상의 친구."
+          },
+          {
+            "id": "doyun",
+            "name": "도윤",
+            "kind": "person",
+            "role": "함께 노래를 연습하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "home",
+            "cast": [
+              "me",
+              "harin",
+              "doyun"
+            ],
+            "emoji": "✨",
+            "caption": "일반예매에서 함께 볼 자리를 구했다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "긴장이 풀리며 기뻤다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "대안 구역을 준비한 덕분에 빠르게 골랐다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-14": {
+      "hash": "0ee8d290e6a8103eedbbc8ce3679d3f9c58c8314097f6c7e144188a6e2f5a88c",
+      "at": "2026-11-14T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "afternoon-cafe",
+            "name": "카페 오후세시",
+            "kind": "cafe",
+            "note": "친구들과 약속을 정하는 가상의 카페."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "harin",
+            "name": "하린",
+            "kind": "person",
+            "role": "함께 공연을 준비하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "afternoon-cafe",
+            "cast": [
+              "me",
+              "harin"
+            ],
+            "emoji": "✨",
+            "caption": "카페에서 작은 축하를 했다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "차 한 잔으로도 충분한 축하였다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "함께 기뻐하는 시간이 오래 남는다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-16": {
+      "hash": "224a5e7e8e48969fcd838b352dfcea2464d1f8b2ea02b15d6c5f91eb5d73c592",
+      "at": "2026-11-16T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "office",
+            "name": "구름문구 회사",
+            "kind": "office",
+            "note": "윤서가 다니는 가상의 회사."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "pickle",
+            "name": "피클",
+            "kind": "ai",
+            "role": "이야기 속 가상의 AI 비서."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "office",
+            "cast": [
+              "me",
+              "pickle"
+            ],
+            "emoji": "✨",
+            "caption": "평범한 업무 속에서도 공연을 기다렸다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "바쁜 하루에 작은 쉼표가 생겼다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "기다리는 즐거움도 일상을 지탱한다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-18": {
+      "hash": "261d9bb7cda790b29f3825a1e549929caa0e3e3109507b720c7b27e118f6a3a8",
+      "at": "2026-11-18T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "river-studio",
+            "name": "강변 연습실",
+            "kind": "leisure",
+            "note": "노래를 연습하는 가상의 공간."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "doyun",
+            "name": "도윤",
+            "kind": "person",
+            "role": "함께 노래를 연습하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "river-studio",
+            "cast": [
+              "me",
+              "doyun"
+            ],
+            "emoji": "✨",
+            "caption": "도윤과 마지막 곡을 연습했다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "목소리가 맞아갈 때 뿌듯했다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "천천히 맞추는 편이 결국 빠르다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-20": {
+      "hash": "c33ba8b294653a43d50cba06ac5bfd7c88e82b895c789ddc2e70fda7dbd0eae7",
+      "at": "2026-11-20T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "harin",
+            "name": "하린",
+            "kind": "person",
+            "role": "함께 공연을 준비하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "home",
+            "cast": [
+              "me",
+              "harin"
+            ],
+            "emoji": "✨",
+            "caption": "준비 목록을 짧게 줄였다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "복잡하던 생각이 정돈됐다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "필요한 것만 챙겨도 충분하다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-22": {
+      "hash": "6ead032f4f754d66fe12e1c1d1bbbb69b28ee7927a3ad175c1520d5bed45f2f1",
+      "at": "2026-11-22T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "afternoon-cafe",
+            "name": "카페 오후세시",
+            "kind": "cafe",
+            "note": "친구들과 약속을 정하는 가상의 카페."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "harin",
+            "name": "하린",
+            "kind": "person",
+            "role": "함께 공연을 준비하는 가상의 친구."
+          },
+          {
+            "id": "doyun",
+            "name": "도윤",
+            "kind": "person",
+            "role": "함께 노래를 연습하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "afternoon-cafe",
+            "cast": [
+              "me",
+              "harin",
+              "doyun"
+            ],
+            "emoji": "✨",
+            "caption": "노래 이야기를 나눴다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "같은 노래를 다르게 듣는 점이 재미있었다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "취향을 물으면 새로운 이야기를 듣는다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-24": {
+      "hash": "a2ad4e9f720ea027aa1d9ebdd5b688bc50ce9ca7cad40a9b06a6a418561302fa",
+      "at": "2026-11-24T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "office",
+            "name": "구름문구 회사",
+            "kind": "office",
+            "note": "윤서가 다니는 가상의 회사."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "office",
+            "cast": [
+              "me"
+            ],
+            "emoji": "✨",
+            "caption": "공연 주간에도 할 일을 마쳤다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "할 일을 마쳐 홀가분하다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "즐겁게 쉬려면 마무리도 중요하다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-26": {
+      "hash": "b7481c26cdd12123c410b6f861eedac19b35c9f6cc9365b212eefb1f6e646d25",
+      "at": "2026-11-26T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "pickle",
+            "name": "피클",
+            "kind": "ai",
+            "role": "이야기 속 가상의 AI 비서."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "home",
+            "cast": [
+              "me",
+              "pickle"
+            ],
+            "emoji": "🎵",
+            "caption": "가방과 마음을 가볍게 준비했다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "공연이 가까워진 것이 실감 난다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "마지막 확인은 짧고 분명하게 하자."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-27": {
+      "hash": "8fc64c3825f35511925858434b8166c67f2f0c0f0d3d8f3cd59868a97e05a2a9",
+      "at": "2026-11-27T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "afternoon-cafe",
+            "name": "카페 오후세시",
+            "kind": "cafe",
+            "note": "친구들과 약속을 정하는 가상의 카페."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "harin",
+            "name": "하린",
+            "kind": "person",
+            "role": "함께 공연을 준비하는 가상의 친구."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "afternoon-cafe",
+            "cast": [
+              "me",
+              "harin"
+            ],
+            "emoji": "🎵",
+            "caption": "내일 만날 약속을 확인했다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "설레지만 잠을 잘 자고 싶다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "준비를 끝내면 기다림을 즐길 수 있다."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2026-11-28": {
+      "hash": "44883265ea923c6bd7872b872422a0f9c65efc9cc961dcfe00c288a3a595d141",
+      "at": "2026-11-28T23:10:00+09:00",
+      "data": {
+        "places": [
+          {
+            "id": "home",
+            "name": "윤서의 집",
+            "kind": "home",
+            "note": "가상 인물 윤서가 일기를 쓰는 방."
+          },
+          {
+            "id": "starlight-hall",
+            "name": "별빛아트홀",
+            "kind": "concert",
+            "note": "노을주파수 공연이 열린 가상의 무대 공간."
+          }
+        ],
+        "characters": [
+          {
+            "id": "me",
+            "name": "윤서",
+            "kind": "person",
+            "role": "공연을 기다리는 가상의 직장인."
+          },
+          {
+            "id": "harin",
+            "name": "하린",
+            "kind": "person",
+            "role": "함께 공연을 준비하는 가상의 친구."
+          },
+          {
+            "id": "doyun",
+            "name": "도윤",
+            "kind": "person",
+            "role": "함께 노래를 연습하는 가상의 친구."
+          },
+          {
+            "id": "ruon",
+            "name": "루온",
+            "kind": "person",
+            "role": "가상 밴드 노을주파수의 보컬."
+          }
+        ],
+        "scenes": [
+          {
+            "time": "afternoon",
+            "place": "starlight-hall",
+            "cast": [
+              "me",
+              "harin",
+              "doyun",
+              "ruon"
+            ],
+            "emoji": "🎵",
+            "caption": "노을주파수 공연을 함께 봤다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "한 달의 기다림이 따뜻한 기억이 됐다."
+              }
+            ]
+          },
+          {
+            "time": "night",
+            "place": "home",
+            "cast": [
+              "me"
+            ],
+            "emoji": "📖",
+            "caption": "하루의 배운 점을 기록하다",
+            "lines": [
+              {
+                "who": "me",
+                "text": "준비 과정과 함께한 사람까지 모두 공연의 일부였다."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {BASE, DEMO} from './diary-demo.mjs';
 const $ = id => document.getElementById(id);
 const canvas = $('sky'), ctx = canvas.getContext('2d');
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -254,8 +255,8 @@ async function select(node, moveFocus = false) {
   }
   content.textContent = '불러오는 중…';
   try {
-    const response = await fetch('/diary/graph?format=note&id=' + encodeURIComponent(node.id));
-    if (response.status === 401) { location.href = '/admin?next=/diary/graph'; return; }
+    const response = await fetch(BASE + '/graph?format=note&id=' + encodeURIComponent(node.id));
+    if (response.status === 401 && !DEMO) { location.href = '/admin?next=' + encodeURIComponent(BASE + '/graph'); return; }
     if (!response.ok) throw Error('load failed');
     const {text} = await response.json();
     if (openId !== node.id) return; // Another note was opened while this one loaded.
@@ -263,7 +264,7 @@ async function select(node, moveFocus = false) {
     const date = node.id.match(/^Diary\/(\d{4}-\d{2}-\d{2})\.md$/)?.[1];
     if (date) {
       const open = document.createElement('a');
-      open.href = '/diary?date=' + date;
+      open.href = BASE + '?date=' + date;
       open.textContent = '이 날짜 열기';
       links.append(open);
     }
@@ -378,8 +379,8 @@ function load({nodes: rawNodes, links: rawLinks}) {
 }
 
 try {
-  const response = await fetch('/diary/graph?format=json');
-  if (response.status === 401) location.href = '/admin?next=/diary/graph';
+  const response = await fetch(BASE + '/graph?format=json');
+  if (response.status === 401 && !DEMO) location.href = '/admin?next=' + encodeURIComponent(BASE + '/graph');
   else if (!response.ok) throw Error('load failed');
   else load(await response.json());
 } catch {

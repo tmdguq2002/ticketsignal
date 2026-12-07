@@ -1,3 +1,5 @@
+import {diaryHtml} from './diary-html.mjs';
+export {diaryHtml} from './diary-html.mjs';
 import {randomBytes} from 'node:crypto';
 import {mkdir,readFile,readdir,rename,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -61,29 +63,7 @@ async function makeDraft(date){
  return callClaude(DRAFT_SYSTEM,DRAFT_SCHEMA,buildPrompt(await buildContext(date,read),await readChat(date)));
 }
 
-const page=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>일기 · 티켓시그널</title><link rel="stylesheet" href="/diary-book.css?v=1"></head><body>
-<div class="wrap">
-<header class="topbar"><div class="brand"><small>MY PERSONAL JOURNAL</small><strong>나의 하루, 한 페이지</strong></div>
-<nav class="daynav" aria-label="날짜 이동"><button class="icon" id="prev" type="button" aria-label="전날">‹</button><button class="current" id="current" type="button" aria-label="날짜 직접 고르기">—</button><button class="icon" id="next" type="button" aria-label="다음 날">›</button><button id="go-today" type="button" hidden>오늘</button><input type="date" id="date" class="sr" aria-label="페이지 날짜" tabindex="-1"></nav>
-<div class="toplinks"><a href="/diary/smallville">스몰빌</a><a href="/diary/graph">노트 우주</a><a href="https://kwon-mini-server.tailfefd8b.ts.net:8443/" target="_blank" rel="noopener" title="Tailscale 필요">옵시디언</a><form method="post" action="/admin"><input type="hidden" name="action" value="logout"><button>로그아웃</button></form></div></header>
-<section class="strip" aria-label="이번 달 기록"><div class="strip-meta"><strong id="strip-month">—</strong><span id="strip-count">—</span></div><div class="cells" id="cells"></div><div class="streak"><strong id="streak">0일</strong><span>연속 기록</span></div></section>
-<div class="tabs" role="tablist" aria-label="화면 전환"><button role="tab" id="tab-chat" aria-selected="true" aria-controls="left-page" type="button">대화</button><button role="tab" id="tab-page" aria-selected="false" aria-controls="right-page" type="button">오늘의 페이지 <span class="dot" id="tab-dot" hidden></span></button></div>
-<main class="spread" id="spread" data-tab="chat">
-<section class="page left" id="left-page" aria-labelledby="chat-heading"><div class="page-head"><span class="page-label">01 · DEAR DIARY</span></div><h2 id="chat-heading">어떤 하루를 보냈나요?</h2><p class="page-sub">이야기하면 오른쪽 페이지에 초안이 채워져요. 언제든 직접 고쳐 써도 됩니다.</p>
-<div class="start" id="intro"><p class="prompt">작은 일도 좋아요. 오늘 마음에 남은 장면 하나부터 시작해 볼까요?</p><div class="context-peek"><strong>질문을 만들 때 참고하는 것</strong><ul><li>이날 일기와 최근 7일 일기</li><li>이날의 git 커밋 제목 · CLI 세션 제목</li></ul></div><div class="start-actions"><button class="btn primary" id="start" type="button">이야기 시작하기</button><button class="btn" type="button" data-manual>직접 쓰기 →</button></div></div>
-<div class="chat" id="conversation" hidden><div class="log" id="log" role="log" aria-live="polite"></div><div class="composer"><label for="input" class="sr">답변이나 궁금한 점</label><textarea id="input" placeholder="오늘 마음에 남은 순간을 들려주세요…"></textarea><div class="composer-row"><span class="hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 보내기</span><span class="count" id="input-count"></span><span class="spacer"></span><button class="btn ai small" id="draft" type="button">✦ 페이지로 정리</button><button class="btn primary small" id="send" type="button">보내기</button></div></div></div>
-<div class="status-row"><p class="status" id="chat-status" role="status"></p><button class="btn small" id="retry" type="button" hidden>다시 시도</button></div>
-<details class="privacy"><summary>대화에 활용되는 정보</summary><p>시작하면 답변, 이날 일기와 최근 7일 일기, 이날의 git 커밋 제목과 CLI 세션 제목이 Claude(Anthropic)로 전송되어 질문을 만듭니다. 코드 변경 내용과 세션 본문은 보내지 않아요.</p></details></section>
-<section class="page right" id="right-page" aria-labelledby="page-heading"><div class="dateline"><span class="num" id="day-number">—</span><div class="meta"><div id="date-month">MY JOURNAL</div><div id="date-weekday">오늘의 기록</div></div></div><h2 id="page-heading" class="sr">오늘의 페이지</h2>
-<div class="page-state"><span class="pill empty" id="page-pill">빈 페이지</span><span id="page-hint">불러오는 중…</span></div>
-<div class="tags" id="tags" aria-label="태그"><input class="tag-input" id="tag-input" placeholder="+ 태그 (Enter)" aria-label="태그 추가" autocomplete="off"></div>
-<div class="sections" id="sections"></div>
-<div class="savebar" id="savebar" hidden><div class="progress"><div id="save-text" role="status">저장되지 않은 변경</div><div class="bar" id="save-bar-wrap" hidden><i id="save-bar"></i></div></div><button class="btn ghost small" id="discard" type="button">되돌리기</button><button class="btn primary small" id="save" type="button">Obsidian에 저장</button></div></section>
-</main>
-<section class="archive" aria-labelledby="archive-heading"><div class="archive-head"><div><span class="page-label">THE ARCHIVE</span><h2 id="archive-heading">차곡차곡 쌓인 날들</h2></div><div class="search"><input type="search" id="q" placeholder="요약·날짜 검색" aria-label="지난 일기 검색"></div></div><div id="archive"></div></section>
-<footer class="footer">One day, one page.</footer></div>
-<dialog id="reader" aria-labelledby="reader-title"><div class="reader" id="reader-body"></div></dialog><div class="toast" id="toast" role="status"></div>
-<script type="module" src="/diary-book.mjs?v=1"></script></body></html>`;
+
 
 export async function diaryPage(r){
  const url=new URL(r.url),admin=isAdmin(r);
@@ -112,7 +92,7 @@ export async function diaryPage(r){
  }
  const format=url.searchParams.get('format');
  if(!admin)return format?json({error:'로그인이 필요합니다.'},401):new Response('',{status:303,headers:{location:'/admin?next=/diary',...privateHeaders}});
- if(!format)return new Response(page,{headers:{'content-type':'text/html; charset=utf-8',...privateHeaders}});
+ if(!format)return new Response(diaryHtml(),{headers:{'content-type':'text/html; charset=utf-8',...privateHeaders}});
  if(format==='job'){
   const job=jobs.get(url.searchParams.get('id'));
   if(!job)return json({error:'작업을 찾을 수 없어요.'},404);

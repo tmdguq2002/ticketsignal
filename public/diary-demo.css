@@ -1,0 +1,10 @@
+.demo-banner{position:sticky;top:0;z-index:50;background:#fff4cc;color:#4a3b00;padding:6px 12px;font:14px/1.5 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;text-align:center;overflow-wrap:anywhere;word-break:keep-all}
+.demo-banner a{color:#493900;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.demo-banner a:focus-visible{outline:2px solid #493900;outline-offset:2px}
+body[data-demo] .top{top:var(--demo-banner-height,75px)}
+body[data-demo] #list-box{top:calc(var(--demo-toolbar-bottom,150px) + 4px);max-height:calc(100dvh - var(--demo-toolbar-bottom,150px) - 50px)}
+body[data-demo] #panel{top:var(--demo-banner-height,75px)}
+@media(max-width:700px){body[data-demo] #panel{top:auto;max-height:calc(100dvh - var(--demo-banner-height,75px))}}
+/* Demo-only: make locked write controls look inactive (readonly text fields stay readable). */
+body[data-demo] :is(button,input,select)[aria-disabled="true"]:not([readonly]){opacity:.5;cursor:not-allowed;filter:saturate(.4)}
+body[data-demo] :is(#start,#save)[aria-disabled="true"]{opacity:.75}

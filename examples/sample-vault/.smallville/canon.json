@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "places": [
+    {"id": "home", "name": "윤서의 집", "kind": "home", "note": "가상 인물 윤서가 일기를 쓰는 방."},
+    {"id": "office", "name": "구름문구 회사", "kind": "office", "note": "윤서가 다니는 가상의 회사."}
+  ],
+  "characters": [
+    {"id": "me", "name": "윤서", "kind": "person", "role": "공연을 기다리는 가상의 직장인."},
+    {"id": "pickle", "name": "피클", "kind": "ai", "role": "이야기 속 가상의 AI 비서."}
+  ]
+}

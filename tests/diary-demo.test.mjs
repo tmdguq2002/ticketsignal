@@ -91,7 +91,7 @@ test('diary demo isolation and fixture contract',async t=>{
    for(const [path]of sampleBefore){const file=join(DEMO_VAULT,path);if(!(await stat(file)).isFile())continue;const text=await readFile(file,'utf8');assert.doesNotMatch(text,/[\w.+-]+@[\w.-]+\.[a-z]{2,}|01[016789]-?\d{3,4}-?\d{4}|https?:\/\//i,path);}
   });
   await t.test('private diary HTML remains byte-identical except data-base',()=>{
-   // SHA-256 of the original page at d452fa6, before renderer extraction.
+   // SHA-256 of the original page at 8287a8b, before renderer extraction.
    assert.equal(createHash('sha256').update(diaryHtml().replace(' data-base="/diary"','')).digest('hex'),'0554bbdbf60c33b1354ce01ded79daaa0a103a4df656e80efdf05f44cda941e0');
    assert.equal(createHash('sha256').update(graphHtml().replace(' data-base="/diary"','')).digest('hex'),'bbf582f81eb3d8904e29c90c778f17a7efddac2018e1b1d354cad5782d3f316a');
    assert.equal(createHash('sha256').update(smallvilleHtml().replace(' data-base="/diary"','')).digest('hex'),'a12069fdf1ffa524df6413af871da4166128637d490115f17cff4325997e5602');

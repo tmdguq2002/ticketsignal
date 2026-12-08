@@ -81,6 +81,7 @@ sequenceDiagram
   P->>V: Diary/YYYY-MM-DD.md 저장
 ```
 
+- 앱의 Claude는 서버가 Claude Code CLI를 헤드리스 모드(`claude -p`)로 실행해 호출합니다([`server/node/diary-ai.mjs`](server/node/diary-ai.mjs#L124-L129) `callClaude`). 도구·MCP를 끈(`--tools ''`, `--strict-mcp-config`) 글 생성 전용 실행이고, `--json-schema`로 구조화된 답을 받으며, API 키 없이 서버에 로그인된 Claude 구독 계정으로 인증합니다(실행 시 `API_KEY`·`SECRET` 등이 든 환경변수는 넘기지 않음).
 - 실제 화면: 피클AI의 [초안 카드와 저장 승인 화면](docs/diary/methodology.md#증거-피클ai-초안과-저장-화면)(개인 항목 가림). 저장 결과 메시지가 `Diary/2026-12-06.md` 저장과 30일 연속 기록을 보여 줍니다. Claude CLI와 피클AI의 [대화 화면](docs/diary/methodology.md#증거-claude-cli와-피클ai의-대화-화면)도 함께 정리했습니다. 캡처의 오른쪽 답변은 피클AI가 사용자 대신 입력한 것입니다.
 
 | Claude CLI ↔ 피클AI 대화 1 | 대화 2 |

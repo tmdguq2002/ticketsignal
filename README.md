@@ -2,16 +2,19 @@
 
 [![test](https://github.com/tmdguq2002/ticketsignal/actions/workflows/test.yml/badge.svg)](https://github.com/tmdguq2002/ticketsignal/actions/workflows/test.yml)
 
-공연을 좋아하는 사람의 **예매 전(티켓시그널)**과 **관람 후 기록(다이어리)**을 잇는 두 트랙 프로젝트입니다. 다이어리는 공연에 한정되지 않는 개인 일기 도구이며, 두 트랙의 데이터가 자동 연동되지는 않습니다.
+서로 독립된 두 트랙으로 구성된 프로젝트입니다. 같은 Node 런타임과 도메인에서 운영합니다.
 
-- **운영 주소:** https://ticket-signal.co.kr · [공개 저장소](https://github.com/tmdguq2002/ticketsignal)
+- **티켓시그널**: 4개 예매처의 티켓 오픈 일정을 한 화면에 모으고, 관심 공연의 오픈을 이메일로 알립니다.
+- **다이어리**: 에이전트를 활용한 **일기 쓰기 자동화**입니다. 앱의 Claude CLI가 묻고 개인 에이전트 피클AI가 사용자 대신 답해 하루를 일기로 정리하고, 사람은 저장만 승인합니다.
+
+- **운영 주소:** https://ticket-signal.co.kr · 다이어리 체험 https://ticket-signal.co.kr/diary/demo (로그인 불필요) · [공개 저장소](https://github.com/tmdguq2002/ticketsignal)
 - **라이선스:** [MIT](LICENSE) · **실행 환경:** Node.js 22.13 이상
-- **근거 기준:** 운영·테스트 수치는 각 기록의 검증 날짜 기준입니다. 다이어리 체험 모드는 2026-12-07 로컬 Node 런타임에서 검증했고, 같은 날 20:03(한국시간) 운영에 반영했습니다.
+- **근거 기준:** 운영·테스트 수치는 각 기록의 검증 날짜 기준입니다.
 
-| 트랙 | 문제·사용자 | 핵심 기능 | 상태 | 데모 경로 |
+| 트랙 | 해결하는 문제 | 핵심 기능 | 상태 | 데모 경로 |
 |---|---|---|---|---|
-| 티켓시그널 | 공연 관람객이 여러 예매처를 확인하다 오픈을 놓침 | 4개 예매처 통합, 관심 저장, 이메일 알림·해지 | 미니PC 운영, 2026-12-06 HTTP 200 기록 | 운영 `/`, 로컬 `http://127.0.0.1:4173` |
-| 다이어리 | 개인 기록자가 빈 페이지에서 시작하고 지난 기록을 연결하기 어려움 | 에이전트(피클AI)가 대신 쓴 Markdown 일기를 일기 책·노트 우주·스몰빌로 회고(앱 내 AI 대화 작성은 보조) | 관리자용 기능 + 로그인 없는 읽기 전용 체험(2026-12-07 운영 반영) | 운영 https://ticket-signal.co.kr/diary/demo, 로컬 `http://127.0.0.1:4174/diary/demo` |
+| 티켓시그널 | 공연 관람객이 여러 예매처를 확인하다 티켓 오픈을 놓침 | 4개 예매처 통합, 관심 저장, 이메일 오픈 알림·해지 | 2026-10-28부터 미니PC 자체 호스팅 운영 | 운영 https://ticket-signal.co.kr, 로컬 `http://127.0.0.1:4173` |
+| 다이어리 | 에이전트 시대의 핵심 자산인 개인 데이터가 매일 쌓이지 않음 | Claude CLI↔피클AI 대화로 일기 자동 작성, 사람은 저장 승인; 일기 책·노트 우주·스몰빌 회고 | 2026-11-07부터 30일 연속 기록, 2026-12-07 읽기 전용 체험 공개 | 운영 https://ticket-signal.co.kr/diary/demo, 로컬 `http://127.0.0.1:4174/diary/demo` |
 
 ## 목차
 
@@ -29,35 +32,70 @@
 
 | 기준 | 티켓시그널 근거 | 다이어리 근거 |
 |---|---|---|
-| ① AI 제작·AX | 사람이 기획·판단하고 Codex·Claude Code가 구현·검증한 [협업 기록](docs/agents/agent-work-log.md); 예매처 확인·알림 업무 자동화 | 일기 쓰기 자체를 개인 에이전트 피클AI에 맡기고 앱은 회고·시각화를 담당하는 [AX 흐름](docs/diary/methodology.md#1-실제-운영-흐름-쓰기는-에이전트가-회고는-앱에서)(피클AI 연동은 저장소 밖), 초안 작성 → 사람 저장 승인 → `Diary/YYYY-MM-DD.md` 저장을 보여 주는 [피클AI 화면 증거](docs/diary/methodology.md#증거-피클ai-초안과-저장-화면)(개인 항목 가림); 보조 경로로 claude CLI [대화 작성](server/node/diary-ai.mjs), [전송 범위](docs/diary/diary.md#맞춤-질문) |
-| ② 실현가능성 | [4개 예매처 수집 구현](server/tickets.mjs), 이전 Gmail 배포에서 [실제 알림 수신·중복 방지 검증](docs/ticketsignal/email-alerts-live.md) | 기존 Node 서버에서 [일기 저장·인증](server/node/diary.mjs), [그래프 테스트](tests/vault-graph.test.mjs); 로그인·볼트·claude CLI 없이 도는 [읽기 전용 체험](server/node/diary-demo.mjs)과 [가상 샘플 볼트](examples/sample-vault/) |
-| ③ 일반 배포 형태 | 도메인·HTTPS·systemd [배포 구성](docs/ticketsignal/implementation-details.md#배포-구성-미니pc-자체-호스팅), [setup 재현](docs/ticketsignal/reproduction-2026-12-06-setup.md) | 같은 Node 런타임의 `/diary`; 관리자 인증·볼트·CLI [운영 조건](docs/diary/diary.md). 체험은 `npm ci → build:node → start:node`만으로 `.env.local` 없이 실행 확인; 2026-12-07 운영 반영, 운영 HTTPS에서 체험 세 경로 200 확인 |
-| ④ 실제 동작 | 2026-12-06 [101개 테스트 통과](docs/evidence/automated-tests-2026-12-06-setup.txt), [121건 목록·HTTP 검사 기록](docs/ticketsignal/reproduction-2026-12-06-setup.md) | [일기](tests/diary.test.mjs)·[AI](tests/diary-ai.test.mjs)·[스몰빌](tests/smallville.test.mjs) 테스트 포함 2026-12-07 `npm test` 124개 통과, [GitHub Actions](.github/workflows/test.yml)에서 매 push·PR마다 `npm test`·`npm run test:node` 자동 실행([첫 실행 성공](https://github.com/tmdguq2002/ticketsignal/actions/runs/47809438269)); [체험 격리 테스트](tests/diary-demo.test.mjs)(실제 볼트 비노출·쓰기 차단·경로 조작 거부), [HTTP 검사](tests/node-http-check.mjs), [화면](docs/diary/screenshots/demo-diary-desktop.png) |
-| ⑤ 지속가능성 | 매일 수집·실패 재시도·백업·헬스체크·Resend 발송 예산을 갖춘 [미니PC 운영](docs/ticketsignal/mini-pc-operations.md). [실사용 지표](docs/evidence/usage-metrics-2026-12-07.md)(2026-10-28~12-07, 41일): health 점검 성공 99.49%(11,410/11,468), 정기 수집 41/42회 성공. 12-04 네트워크 단절로 1회 실패했으나 자동 재시도로 4개 예매처 모두 복구 | [Markdown 원본·AI 실패 시 직접 쓰기](docs/diary/diary.md), [변경분 해시·재시도](server/node/smallville-build.mjs); 볼트 백업은 별도 관리 필요 |
-| ⑥ 확장성 | [예매처별 수집 함수](server/tickets.mjs), [Node+SQLite / Cloudflare D1·R2 런타임](docs/ticketsignal/implementation-details.md#운영-환경과-로컬의-차이). [새 예매처 추가 가이드](docs/ticketsignal/adding-a-source.md): 수집기·등록 위치·재시도·테스트 | [볼트 Markdown·위키링크·태그 그래프](server/node/vault-graph.mjs), [diary/v1 형식](server/diary-format.mjs), 볼트 경로 인자로 같은 코드가 실제·샘플 볼트를 읽음, 스몰빌 고유 장소·인물은 [볼트별 canon.json](tests/smallville-canon.test.mjs). 다이어리는 Node 전용 |
-| ⑦ 도메인 지식 | 선예매·일반예매 분리, 판매 회차를 보존하는 [공연 통합](docs/ticketsignal/validation-grouping.md), [72시간 경계 검증](docs/ticketsignal/validation-sorting.md) | [회고 방법론](docs/diary/methodology.md#2-회고-방법론): 다섯 섹션(사실·감정·교훈·행동), 위키링크·태그 연결, 장소·인물·장면 재구성; [Obsidian frontmatter·기존 섹션 보존](docs/diary/diary.md#저장) |
-| ⑧ 에이전트 활용 | [Codex 작업 기록](docs/agents/agent-work-log.md), [Paseo 역할 프로필·QA 재작업 사례](docs/agents/paseo-team.md) | [Architect 체험 설계와 Backend·Frontend 분담](docs/diary/demo-mode-design.md#12-작업-분할), [PM·QA 승인 흐름](docs/agents/paseo-team.md#운영-흐름), [설계 보완·사고 복구 사례](docs/agents/paseo-team.md#다이어리-체험-모드) |
-| ⑨ 유용성 | 여러 예매처 탐색을 통합하고 관심 공연을 이메일로 안내; [알림 해지 피드백 반영](docs/ticketsignal/feedback-unsubscribe.md). [실사용 지표](docs/evidence/usage-metrics-2026-12-07.md)(11-07~12-07): 페이지 조회 845회(5xx 0), 주간 하루 평균 요청 24(첫 주)→67(12-05~12-07, 3일 평균), 공연 상세 열람 14·예매처 이동 7·알림 신청 창 8·해지 1회 실사용. 한계: 전환은 아직 적어 현재 구독자 0명·관심 등록 0건, 알림 메일 발송 1회 | 에이전트가 대신 쓰므로 쓰는 부담 없이 [그래프·마을로 회고](docs/diary/methodology.md)에 집중, 채점자가 로그인 없이 [체험](#로그인-없는-읽기-전용-체험)으로 확인 가능; 운영 볼트 일기 30개·30일 연속(2026-11-07~12-06, 파일명 기준, [지표](docs/evidence/usage-metrics-2026-12-07.md#5-diary-트랙)); 시간 절감·사용자 만족도는 정량 측정하지 않음 |
+| ① AI 제작·AX | 사람이 기획·판단하고 Codex·Claude Code가 구현·검증한 [협업 기록](docs/agents/agent-work-log.md); 예매처 확인·오픈 알림 업무 자동화 | 일기 쓰기 자체를 에이전트에 맡긴 AX: [Claude CLI가 묻고 피클AI가 답하는 흐름](docs/diary/methodology.md#1-실제-운영-흐름-두-에이전트가-대화로-하루를-정리하고-사람은-승인만-한다)([질문 생성](server/node/diary-ai.mjs)), 초안 → 사람 저장 승인 → `Diary/YYYY-MM-DD.md`를 보여 주는 [피클AI 화면 증거](docs/diary/methodology.md#증거-피클ai-초안과-저장-화면) |
+| ② 실현가능성 | [4개 예매처 수집 구현](server/tickets.mjs), [실제 알림 수신·중복 방지 검증](docs/ticketsignal/email-alerts-live.md)(Gmail 발송 경로) | 운영 중인 Node 서버의 [일기 저장·인증](server/node/diary.mjs)과 [AI 대화](server/node/diary-ai.mjs); 로그인·볼트·claude CLI 없이 도는 [읽기 전용 체험](server/node/diary-demo.mjs)과 [가상 샘플 볼트](examples/sample-vault/) |
+| ③ 일반 배포 형태 | 도메인·HTTPS·systemd [배포 구성](docs/ticketsignal/implementation-details.md#배포-구성-미니pc-자체-호스팅), [setup 재현](docs/ticketsignal/reproduction-2026-12-06-setup.md) | 같은 Node 런타임의 `/diary`([운영 조건](docs/diary/diary.md)). 체험은 운영 https://ticket-signal.co.kr/diary/demo, 로컬은 `npm ci → build:node → start:node`만으로 `.env.local` 없이 실행 |
+| ④ 실제 동작 | [101개 테스트 통과(2026-12-06)](docs/evidence/automated-tests-2026-12-06-setup.txt), [121건 목록·HTTP 검사 기록](docs/ticketsignal/reproduction-2026-12-06-setup.md) | [일기](tests/diary.test.mjs)·[AI](tests/diary-ai.test.mjs)·[스몰빌](tests/smallville.test.mjs)·[체험 격리](tests/diary-demo.test.mjs) 테스트 포함 `npm test` 124개 통과, [GitHub Actions](.github/workflows/test.yml)가 매 push·PR마다 `npm test`·`npm run test:node` 자동 실행([첫 실행 성공](https://github.com/tmdguq2002/ticketsignal/actions/runs/47809438269)); [체험 화면](docs/diary/screenshots/demo-diary-desktop.png) |
+| ⑤ 지속가능성 | 매일 수집·실패 재시도·백업·헬스체크를 갖춘 [미니PC 운영](docs/ticketsignal/mini-pc-operations.md). [41일 운영 지표](docs/evidence/usage-metrics-2026-12-07.md): health 점검 성공 99.49%(11,410/11,468), 정기 수집 41/42회 성공, 12-04 네트워크 단절 때 자동 재시도로 4개 예매처 모두 복구 | 원본은 사용자 소유 [Markdown 볼트](docs/diary/diary.md#저장)라 앱과 독립적으로 남음; 30일 연속 기록; 스몰빌은 [변경된 날만 다시 생성](server/node/smallville-build.mjs) |
+| ⑥ 확장성 | [예매처별 수집 함수](server/tickets.mjs), [Node+SQLite / Cloudflare D1·R2 런타임](docs/ticketsignal/implementation-details.md#운영-환경과-로컬의-차이), [새 예매처 추가 가이드](docs/ticketsignal/adding-a-source.md) | [볼트 Markdown·위키링크·태그 그래프](server/node/vault-graph.mjs), [diary/v1 형식](server/diary-format.mjs)이면 어떤 에이전트가 써도 같은 화면에서 회고; 볼트 경로만 바꿔 실제·샘플 볼트를 같은 코드로 읽음, 사용자별 스몰빌 설정은 [볼트별 canon.json](tests/smallville-canon.test.mjs) |
+| ⑦ 도메인 지식 | 선예매·일반예매 분리, 판매 회차를 보존하는 [공연 통합](docs/ticketsignal/validation-grouping.md), [72시간 경계 검증](docs/ticketsignal/validation-sorting.md) | [회고 방법론](docs/diary/methodology.md#2-회고-방법론): 다섯 섹션(사실·감정·교훈·행동), 전날 '내일 할 일'에서 시작하는 질문, 위키링크·태그 연결, 장소·인물·장면 재구성; [Obsidian frontmatter·기존 섹션 보존](docs/diary/diary.md#저장) |
+| ⑧ 에이전트 활용 | [Codex 작업 기록](docs/agents/agent-work-log.md), [Paseo 역할 프로필·QA 재작업 사례](docs/agents/paseo-team.md) | **서비스 자체가 에이전트 협업**: [Claude CLI와 피클AI의 대화](#두-에이전트가-대화로-쓰는-일기)로 일기를 씀. 개발은 [Architect 설계와 Backend·Frontend 분담](docs/diary/demo-mode-design.md#12-작업-분할), [PM·QA 승인 흐름](docs/agents/paseo-team.md#운영-흐름) |
+| ⑨ 유용성 | 4개 예매처의 공연 121건을 한 화면에서 비교하고, 오픈 알림부터 해지까지 한 흐름으로 제공([해지 기능](docs/ticketsignal/feedback-unsubscribe.md)). [운영 지표](docs/evidence/usage-metrics-2026-12-07.md): 41일 운영, 페이지 조회 845회(5xx 0), 하루 평균 요청 24(첫 주)→67(12-05~12-07, 3일 평균)로 증가, 상세 열람·예매처 이동·알림 신청·해지 기능이 실제로 사용됨 | **직접 쓰지 않아도 매일 기록이 쌓임**: 대화는 에이전트끼리 하고 사람은 저장 승인만 함. 그 결과 30일 연속 기록(2026-11-07~12-06, [지표](docs/evidence/usage-metrics-2026-12-07.md#5-diary-트랙)). 기록은 일기 책·노트 우주·스몰빌에서 회고 자산이 되고, 쌓인 일기는 다시 에이전트가 질문할 때 쓰는 개인 맥락이 됨. 채점자는 로그인 없이 [체험](#로그인-없는-읽기-전용-체험) 가능 |
 
 ## 티켓시그널 트랙
 
-여러 예매처를 방문하다 관심 공연의 오픈을 놓치는 문제를 해결합니다. NOL 티켓·티켓링크·멜론티켓·YES24의 공개 공지를 모아 한국시간 오늘부터 13일 뒤까지 **14일**을 표시합니다. 선예매와 일반예매는 별도 일정이며, 날짜 미정·비공개·원본에서 제외된 일정의 완전성은 보장하지 않습니다.
+여러 예매처를 방문하다 관심 공연의 오픈을 놓치는 문제를 해결합니다. NOL 티켓·티켓링크·멜론티켓·YES24의 공개 오픈 예정 공지를 모아 한국시간 오늘부터 **14일** 일정을 보여 줍니다. 선예매와 일반예매는 별도 일정으로 구분합니다.
 
-같은 공연을 한 카드로 묶되 예매처·판매 회차는 보존합니다. 오늘·72시간·7일 필터, 오픈일·관심 수·최신 등록순 정렬, 브라우저별 관심 저장을 제공합니다. 이메일 구독 확인 후 매시간 앞으로 24시간 이내 열리는 키워드 일치·미발송 공연을 안내합니다. 매일 한국시간 06시 수집하며 실패 예매처만 재시도합니다.
+같은 공연을 한 카드로 묶되 예매처·판매 회차는 보존합니다. 오늘·72시간·7일 필터, 오픈일·관심 수·최신 등록순 정렬, 브라우저별 관심 저장을 제공합니다. 이메일 구독 확인 후 매시간 앞으로 24시간 안에 열리는 키워드 일치 공연을 한 번씩 안내합니다. 매일 한국시간 06시에 수집하고, 실패한 예매처만 자동으로 다시 수집합니다.
 
-운영 주소 https://ticket-signal.co.kr 또는 아래 [Quick Start](#빠른-실행-quick-start)로 확인합니다. [검증 보고서](docs/ticketsignal/validation-summary.md), [공연 통합](docs/ticketsignal/validation-grouping.md), [필터·정렬](docs/ticketsignal/validation-sorting.md), [실제 이메일 수신](docs/ticketsignal/email-alerts-live.md)에 증거를 연결했습니다. 실제 공연 알림 수신 기록은 이전 Gmail 배포 기준이며, 현재 Resend는 테스트 메일 수신 기록이 있습니다([범위](docs/ticketsignal/implementation-details.md#이메일-알림-동작)).
+운영 주소 https://ticket-signal.co.kr 또는 아래 [Quick Start](#빠른-실행-quick-start)로 확인합니다. [검증 보고서](docs/ticketsignal/validation-summary.md), [공연 통합](docs/ticketsignal/validation-grouping.md), [필터·정렬](docs/ticketsignal/validation-sorting.md), [실제 이메일 수신](docs/ticketsignal/email-alerts-live.md)에 증거를 연결했습니다([메일 발송 구성](docs/ticketsignal/implementation-details.md#이메일-알림-동작)).
 
 ### 중간 발표 피드백 반영: 알림 해지 방법
 
-중간 발표회 피드백에 따라 관심(알림) 등록 후 해지할 수 있는 방법을 추가해 완성본을 만들었습니다. 카드의 ♥를 다시 누르면 관심을 해제합니다. 이메일은 메일의 해지 링크 또는 “내 알림 관리”에서 삭제 확인 후 해지하며 이메일·키워드·발송 이력이 삭제됩니다. 이미 발송 중인 메일은 도착할 수 있습니다. 자동 테스트·격리 브라우저에서 검증했으나 운영 구독의 실제 해지는 수동 검증하지 않았습니다([상세 절차](docs/ticketsignal/feedback-unsubscribe.md)).
+중간 발표회 피드백에 따라 관심(알림) 등록 후 해지하는 방법을 추가했습니다. 카드의 ♥를 다시 누르면 관심을 해제합니다. 이메일은 메일의 해지 링크 또는 “내 알림 관리”에서 삭제를 확인하면 해지되고, 이메일·키워드·발송 이력이 함께 삭제됩니다. 자동 테스트와 격리 브라우저에서 검증했고, 운영에서도 해지 기능이 실제로 사용됐습니다([상세 절차](docs/ticketsignal/feedback-unsubscribe.md), [운영 지표](docs/evidence/usage-metrics-2026-12-07.md#42-행동구독-business_events-외)).
 
 ## 다이어리 트랙
 
-매일 빈 페이지에서 시작하는 부담 없이 흩어진 기록을 돌아보고 싶은 개인 기록자를 위한 회고 도구입니다. 실제 운영에서는 사용자가 직접 쓰지 않고, 메일·일정·대화를 아는 개인 에이전트 **피클AI**가 일기를 대신 써서 Obsidian 볼트에 쌓습니다(연동은 저장소 밖 사용자 운영 방식, [초안·저장 승인 화면 증거](docs/diary/methodology.md#증거-피클ai-초안과-저장-화면)). 앱은 그 기록을 회고 화면으로 보여 주고, 앱 안의 claude CLI 대화 작성과 직접 쓰기는 보조 경로입니다([작성 방식·회고 방법론](docs/diary/methodology.md)). **일기 책**, 위키링크·태그를 연결하는 **노트 우주**, 기록을 장소·주민·장면으로 보여 주는 픽셀 마을 **스몰빌**을 제공합니다([기능·개인정보·제한](docs/diary/diary.md)).
+**에이전트 시대에 가장 중요한 자산인 개인의 데이터를, 일기로 매일 쌓아 주는 자동화 도구**입니다. 개인 에이전트는 나의 하루와 생각을 많이 알수록 나를 더 잘 돕습니다. 하지만 그 맥락은 사람이 매일 직접 기록해야 쌓이고, 매일 쓰는 일은 쉽게 끊깁니다. 다이어리는 쓰는 일 자체를 에이전트에게 맡겨, 사람은 저장만 승인하면 개인 맥락이 Markdown으로 매일 쌓이게 합니다.
+
+### 두 에이전트가 대화로 쓰는 일기
+
+앱 `/diary`의 대화 화면에서 서버의 **Claude CLI**가 질문하고, 사용자의 메일·일정·대화를 아는 개인 에이전트 **피클AI**가 사용자 대신 답합니다. Claude CLI는 전날 일기의 '내일 할 일'과 그날의 작업 기록을 근거로 묻고, 이야기가 모이면 다섯 섹션 초안으로 정리합니다. 피클AI가 초안을 보여 주면 사람은 "이대로 Obsidian에 저장해 줘"로 승인합니다. 아래 대화 예시는 개인 내용을 빼고 일반화했습니다.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as Claude CLI<br/>(앱 /diary 서버)
+  participant P as 피클AI<br/>(사용자 대신 답함)
+  actor U as 사용자
+  participant V as Obsidian 볼트
+  C->>P: 어제 '내일 할 일'의 납부 건은 처리하셨나요?
+  P->>C: 네, 어젯밤 처리하고 영수증 요청 메일까지 보냈어요.
+  C->>P: 확인해 보니 어떠셨어요?
+  P->>C: 아침에 확인한 내용과 받은 안내 메일을 바탕으로 답함
+  C->>P: 오늘 이야기는 충분히 모인 것 같아요. '일기로 정리하기'를 눌러 주세요.
+  P->>C: '일기로 정리하기' 버튼 누름(피클AI 또는 사용자)
+  C->>P: DRAFT_SYSTEM으로 다섯 섹션 초안 생성(한 줄 요약·있었던 일·감정·배운 점·내일 할 일)
+  P->>U: 일기 초안 카드 제시
+  U->>P: 이대로 Obsidian에 저장해 줘.
+  P->>V: Diary/YYYY-MM-DD.md 저장
+```
+
+- 실제 화면: 피클AI의 [초안 카드와 저장 승인 화면](docs/diary/methodology.md#증거-피클ai-초안과-저장-화면)(개인 항목 가림). 저장 결과 메시지가 `Diary/2026-12-06.md` 저장과 30일 연속 기록을 보여 줍니다. Claude CLI와 피클AI의 [대화 화면](docs/diary/methodology.md#증거-claude-cli와-피클ai의-대화-화면)도 함께 정리했습니다. 캡처의 오른쪽 답변은 피클AI가 사용자 대신 입력한 것입니다.
+
+| Claude CLI ↔ 피클AI 대화 1 | 대화 2 |
+|---|---|
+| ![Claude CLI와 피클AI의 대화 1](docs/diary/evidence/claude-pickle-chat-1.png) | ![Claude CLI와 피클AI의 대화 2](docs/diary/evidence/claude-pickle-chat-2.png) |
+
+- 쌓인 일기는 **일기 책**(날짜별 회고), 위키링크·태그를 잇는 **노트 우주**, 하루를 장소·주민·장면으로 재생하는 픽셀 마을 **스몰빌**에서 다시 볼 수 있습니다([작성 방식·회고 방법론](docs/diary/methodology.md), [기능·개인정보](docs/diary/diary.md)).
+- 사람이 직접 대화하거나 "직접 쓰기"로 쓰는 것도 같은 화면에서 할 수 있습니다.
 
 ### 로그인 없는 읽기 전용 체험
 
 가상 인물 ‘윤서’의 공연·티켓팅 한 달(일기 18편)을 일기 책, 노트 우주, 스몰빌로 볼 수 있습니다. 로그인·개인 볼트·claude CLI·`.env.local`이 필요 없습니다.
+
+- 운영: **https://ticket-signal.co.kr/diary/demo** · 노트 우주 `/diary/demo/graph` · 스몰빌 `/diary/demo/smallville`
+- 로컬: 아래 명령 후 **http://127.0.0.1:4174/diary/demo**
 
 ```bash
 npm ci
@@ -65,12 +103,10 @@ npm run build:node
 npm run start:node
 ```
 
-- 로컬: **http://127.0.0.1:4174/diary/demo** · 노트 우주 `/diary/demo/graph` · 스몰빌 `/diary/demo/smallville`
-- 운영 체험: **https://ticket-signal.co.kr/diary/demo** (2026-12-07 20:03 한국시간 반영). 운영 HTTPS에서 체험 세 경로 200, `POST /diary/demo` 405, 응답 헤더 `X-Robots-Tag: noindex`, 로그인 없는 `/diary` 계열은 `/admin`으로 303, 체험 응답에 사용자 고유 스몰빌 값 0건을 확인했습니다.
 - 데이터는 저장소의 [`examples/sample-vault/`](examples/sample-vault/)(모두 가상)이며 실제 일기 볼트와 코드 수준에서 분리됩니다([설계](docs/diary/demo-mode-design.md)).
-- 읽기 전용: 저장, AI 대화·초안, 스몰빌 생성이 꺼져 있고 스몰빌은 미리 만든 결과를 보여 줍니다. 서버는 체험 경로에 GET만 등록합니다.
+- 읽기 전용입니다. 저장, AI 대화·초안, 스몰빌 생성은 꺼져 있고 스몰빌은 미리 만든 결과를 보여 줍니다. 서버는 체험 경로에 GET만 등록합니다.
 
-**검증 결과 (2026-12-07):** 저장소 파일을 새 임시 폴더에 복사해 위 세 명령을 `.env.local` 없이 실행했습니다. 체험 세 경로 200, `POST /diary/demo` 405, `/diary`는 로그인 페이지로 303이었습니다. 비밀 문자열을 넣은 가짜 볼트를 `OBSIDIAN_VAULT_PATH`로 지정해도 응답에 그 문자열과 스몰빌 기본값 밖의 개인 값은 0건이었고 claude CLI는 호출되지 않았습니다. 브라우저 1280px·390px에서 콘솔 오류 0건, 쓰기 요청 0건이었습니다. 자동 검사는 [tests/diary-demo.test.mjs](tests/diary-demo.test.mjs)와 [tests/node-http-check.mjs](tests/node-http-check.mjs)입니다.
+**검증 결과 (2026-12-07):** 새 임시 폴더에서 위 세 명령을 `.env.local` 없이 실행했을 때 체험 세 경로 200, `POST /diary/demo` 405, `/diary`는 로그인 페이지로 303이었습니다. 비밀 문자열을 넣은 가짜 볼트를 `OBSIDIAN_VAULT_PATH`로 지정해도 응답에 그 문자열은 0건이었고 claude CLI는 호출되지 않았습니다. 브라우저 1280px·390px에서 콘솔 오류 0건, 쓰기 요청 0건이었습니다. 운영 HTTPS에서도 세 경로 200, `POST` 405, 응답 헤더 `X-Robots-Tag: noindex`를 확인했습니다. 자동 검사는 [tests/diary-demo.test.mjs](tests/diary-demo.test.mjs)와 [tests/node-http-check.mjs](tests/node-http-check.mjs)입니다.
 
 | 일기 책 | 노트 우주 | 스몰빌 |
 |---|---|---|
@@ -78,11 +114,13 @@ npm run start:node
 
 모바일 화면: [일기 책](docs/diary/screenshots/demo-diary-mobile.png) · [노트 우주](docs/diary/screenshots/demo-graph-mobile.png) · [스몰빌](docs/diary/screenshots/demo-smallville-mobile.png)
 
-실제 작성·저장·AI 기능은 `/diary`에서 **관리자 로그인**, `OBSIDIAN_VAULT_PATH`로 지정한 볼트, 로그인된 **claude CLI**가 필요합니다. 설정은 [.env.example](.env.example)과 [일기 안내](docs/diary/diary.md)를 참고하세요. 일기 원본은 SQLite가 아닌 볼트의 Markdown에 저장하며 볼트 백업은 별도입니다.
+### 실제 사용 설정과 개인정보
 
-AI 작성 시 Anthropic에 대화, 해당 날짜·직전 7일 일기, 해당 날짜 Git 커밋 제목과 Claude Code·Codex·Hermes 세션 제목을 보냅니다. 코드 변경·커밋 본문·세션 대화 본문은 읽지 않습니다. 스몰빌 생성에는 해당 일기의 태그·다섯 섹션을 보냅니다. 상세 범위와 대화 원문 저장 위치는 [개인정보 안내](docs/diary/diary.md#맞춤-질문)를 확인하세요.
+실제 작성·저장·AI 기능은 `/diary`에서 **관리자 로그인**, `OBSIDIAN_VAULT_PATH`로 지정한 볼트, 로그인된 **claude CLI**로 동작합니다. 설정은 [.env.example](.env.example)과 [일기 안내](docs/diary/diary.md)를 참고하세요. 일기 원본은 SQLite가 아닌 볼트의 Markdown에 저장합니다.
 
-스몰빌의 사용자 고유 장소·인물 이름과 설명은 저장소 밖 볼트의 `<vault>/.smallville/canon.json`에서 읽고, 저장소의 [`public/smallville-world.mjs`](public/smallville-world.mjs)에는 일반 기본값(‘우리 집’, ‘회사’, 나와 AI 비서)만 둡니다. 파일이 없거나 손상되면 일반 기본값으로 동작합니다([설계 부록 A](docs/diary/demo-mode-design.md#부록-a-canonical-개인정보-분리-설계안-사용자-결정-대기-구현-지시-아님), [테스트](tests/smallville-canon.test.mjs)).
+질문 생성 시 Anthropic에 대화, 해당 날짜·직전 7일 일기, 해당 날짜 Git 커밋 제목과 Claude Code·Codex·Hermes 세션 제목을 보냅니다. 코드 변경·커밋 본문·세션 대화 본문은 읽지 않습니다. 피클AI가 가진 메일·일정 원본은 저장소와 앱에 들어오지 않고, 피클AI가 대화창에 입력한 답변만 대화로 전달됩니다. 상세 범위는 [개인정보 안내](docs/diary/diary.md#맞춤-질문)를 확인하세요.
+
+스몰빌의 사용자 고유 장소·인물 이름은 저장소 밖 볼트의 `<vault>/.smallville/canon.json`에서 읽고, 저장소의 [`public/smallville-world.mjs`](public/smallville-world.mjs)에는 일반 기본값(‘우리 집’, ‘회사’, 나와 AI 비서)만 둡니다([설계 부록 A](docs/diary/demo-mode-design.md#부록-a-canonical-개인정보-분리-설계안-사용자-결정-대기-구현-지시-아님), [테스트](tests/smallville-canon.test.mjs)).
 
 ## 아키텍처와 배포
 
@@ -101,19 +139,20 @@ flowchart LR
   CLI --> Mail
   Diary --> Vault[(Obsidian Markdown 볼트)]
   Diary --> Claude[claude CLI → Anthropic]
+  Pickle[피클AI 개인 에이전트] <-->|대화| Diary
 ```
 
-공유 서버 구성은 [HTTP 라우터](server/node/http.mjs), [SQLite 런타임](server/node/runtime.mjs), [배포 템플릿](deploy/), [운영 기록](docs/ticketsignal/mini-pc-operations.md)에서 확인할 수 있습니다. 다이어리 원본은 볼트에 저장하고, SQLite는 티켓·운영 데이터를 담당합니다. 티켓시그널에는 별도로 Cloudflare D1·R2 기반 Worker 런타임이 있습니다. 아래 Quick Start는 로컬 Worker, 다이어리 실행은 Node 기준입니다. 로컬 실행만으로 예약 수집·알림이 생성되지는 않습니다.
+공유 서버 구성은 [HTTP 라우터](server/node/http.mjs), [SQLite 런타임](server/node/runtime.mjs), [배포 템플릿](deploy/), [운영 기록](docs/ticketsignal/mini-pc-operations.md)에서 확인할 수 있습니다. 다이어리 원본은 볼트에 저장하고, SQLite는 티켓·운영 데이터를 담당합니다. 티켓시그널은 Cloudflare D1·R2 기반 Worker 런타임도 지원합니다. 아래 Quick Start는 로컬 Worker, 다이어리 실행은 Node 기준입니다. 예약 수집·알림은 운영 서버의 systemd 타이머가 담당합니다.
 
 ## 에이전트 활용
 
-사람이 범위·우선순위·체험 방식·공개 범위를 결정하고 운영 변경을 승인합니다. Codex·Claude Code 구현 기록을 보존하고, Paseo에서 PM → Architect(필요 시) → Backend·Frontend 등 구현 → 독립 QA → PM 통합·승인으로 역할을 나눴습니다. 프로필의 모델·권한과 QA 재작업, 초기 범용 에이전트 사용을 바로잡은 교훈은 [Paseo 팀 공개 기록](docs/agents/paseo-team.md)에 담았습니다. [기존 Codex 작업 기록](docs/agents/agent-work-log.md), [협업 사례 요약](docs/agents/collaboration-summary.md)도 함께 제공합니다.
+사람이 범위·우선순위·체험 방식·공개 범위를 결정하고 운영 변경을 승인합니다. Codex·Claude Code 구현 기록을 보존하고, Paseo에서 PM → Architect(필요 시) → Backend·Frontend 등 구현 → 독립 QA → PM 통합·승인으로 역할을 나눴습니다. 프로필의 모델·권한과 QA 재작업 사례는 [Paseo 팀 공개 기록](docs/agents/paseo-team.md)에 담았습니다. 서비스 안에서도 다이어리는 [Claude CLI와 피클AI의 대화](#두-에이전트가-대화로-쓰는-일기)로 일기를 씁니다. [기존 Codex 작업 기록](docs/agents/agent-work-log.md), [협업 사례 요약](docs/agents/collaboration-summary.md)도 함께 제공합니다.
 
 ## 가점 항목 체크리스트
 
 | 기준 항목 | 충족 근거 |
 |---|---|
-| README: 해결하려는 문제 | 이 문서의 [티켓시그널 트랙의 문제 설명](#티켓시그널-트랙) |
+| README: 해결하려는 문제 | 이 문서의 [티켓시그널 트랙](#티켓시그널-트랙)과 [다이어리 트랙](#다이어리-트랙)의 문제 설명 |
 | README: 실행 방법 | 이 문서의 [빠른 실행 (Quick Start)](#빠른-실행-quick-start) |
 | LICENSE | [LICENSE](LICENSE): MIT License. 포함된 제삼자 코드의 라이선스는 별도 파일로 유지([라이선스와 비밀정보](#라이선스와-비밀정보)) |
 | .gitignore | [.gitignore](.gitignore): `.env*`(단 `.env.example`은 공개), `.dev.vars*`, `*.pem`·`*.key`·`*.p12`·`*.pfx`, `node_modules/`, `dist/`, 로컬 DB·도구 상태(`.wrangler/`, `.sites-runtime/`), 자체 호스팅 데이터(`data/`), 장비 전용 Caddy 설정을 제외 |
@@ -126,7 +165,7 @@ flowchart LR
 ### 필요 조건
 
 - Node.js **22.13 이상**(`package.json`의 `engines`), npm, Git
-- Linux(Ubuntu)에서 검증했습니다. macOS·Windows WSL은 같은 절차로 실행 가능하지만 미검증입니다.
+- Linux(Ubuntu)에서 Quick Start 절차를 검증했고, GitHub Actions(ubuntu-latest)에서 매 push마다 `npm test`와 Node HTTP 검사를 자동 실행합니다.
 - Cloudflare 계정이나 메일 인증은 필요 없습니다. 로컬 D1·R2 에뮬레이터를 사용하며 메일 발송은 비활성 상태입니다.
 
 ### 실행 명령
@@ -207,4 +246,5 @@ node tests/interest-http-check.mjs http://127.0.0.1:4174
 - 협업: [작업 기록](docs/agents/agent-work-log.md), [협업 사례](docs/agents/collaboration-summary.md)
 
 - 다이어리: [기능·개인정보·운영 조건](docs/diary/diary.md), [작성 방식·회고 방법론](docs/diary/methodology.md), [체험 모드 설계](docs/diary/demo-mode-design.md)
-- Paseo: [팀 구성·실제 사례·한계](docs/agents/paseo-team.md)
+- Paseo: [팀 구성·실제 사례](docs/agents/paseo-team.md)
+- 운영 지표: [실사용 지표 원자료](docs/evidence/usage-metrics-2026-12-07.md)

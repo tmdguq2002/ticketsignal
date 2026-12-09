@@ -92,9 +92,11 @@ sequenceDiagram
 
 | Claude CLI ↔ 피클AI 대화 1 | 대화 2 |
 |---|---|
-| ![Claude CLI와 피클AI의 대화 1](docs/diary/evidence/claude-pickle-chat-1.png) | ![Claude CLI와 피클AI의 대화 2](docs/diary/evidence/claude-pickle-chat-2.png) |
-| 피클AI ↔ 나: 초안 확인 후 저장 승인(원본) | |
-| ![피클AI와 나의 대화: 초안 확인 후 저장 승인](docs/diary/evidence/pickle-me-chat.png) | |
+| <img src="docs/diary/evidence/claude-pickle-chat-1.png" alt="Claude CLI와 피클AI의 대화 1" width="400"> | <img src="docs/diary/evidence/claude-pickle-chat-2.png" alt="Claude CLI와 피클AI의 대화 2" width="400"> |
+
+피클AI ↔ 나: 초안 확인 후 저장 승인(원본)
+
+<img src="docs/diary/evidence/pickle-me-chat.png" alt="피클AI와 나의 대화: 초안 확인 후 저장 승인" width="400">
 
 - 쌓인 일기는 **일기 책**(날짜별 회고), 위키링크·태그를 잇는 **노트 우주**, 하루를 장소·주민·장면으로 재생하는 픽셀 마을 **스몰빌**에서 다시 볼 수 있습니다([작성 방식·회고 방법론](docs/diary/methodology.md), [기능·개인정보](docs/diary/diary.md)).
 - 사람이 직접 대화하거나 "직접 쓰기"로 쓰는 것도 같은 화면에서 할 수 있습니다.

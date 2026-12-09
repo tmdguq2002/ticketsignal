@@ -18,7 +18,7 @@
 
 ## 목차
 
-- [9개 평가 기준 대응표](#9개-평가-기준-대응표)
+- [평가 요소 대응표](#평가-요소-대응표)
 - [티켓시그널 트랙](#티켓시그널-트랙)
 - [다이어리 트랙](#다이어리-트랙)
 - [아키텍처와 배포](#아키텍처와-배포)
@@ -28,19 +28,25 @@
 - [라이선스와 비밀정보](#라이선스와-비밀정보)
 - [문서 목록](#문서-목록)
 
-## 9개 평가 기준 대응표
+## 평가 요소 대응표
 
-| 기준 | 티켓시그널 근거 | 다이어리 근거 |
+| 요소 | 티켓시그널 근거 | 다이어리 근거 |
 |---|---|---|
-| ① AI 제작·AX | 사람이 기획·판단하고 Codex·Claude Code가 구현·검증한 [협업 기록](docs/agents/agent-work-log.md); 예매처 확인·오픈 알림 업무 자동화 | 일기 쓰기 자체를 에이전트에 맡긴 AX: [Claude CLI가 묻고 피클AI가 답하는 흐름](docs/diary/methodology.md#1-실제-운영-흐름-두-에이전트가-대화로-하루를-정리하고-사람은-승인만-한다)([질문 생성](server/node/diary-ai.mjs)), 초안 → 사람 저장 승인 → `Diary/YYYY-MM-DD.md`를 보여 주는 [피클AI 화면 증거](docs/diary/methodology.md#증거-피클ai-초안과-저장-화면) |
-| ② 실현가능성 | [4개 예매처 수집 구현](server/tickets.mjs), [실제 알림 수신·중복 방지 검증](docs/ticketsignal/email-alerts-live.md)(Gmail 발송 경로) | 운영 중인 Node 서버의 [일기 저장·인증](server/node/diary.mjs)과 [AI 대화](server/node/diary-ai.mjs); 로그인·볼트·claude CLI 없이 도는 [읽기 전용 체험](server/node/diary-demo.mjs)과 [가상 샘플 볼트](examples/sample-vault/) |
-| ③ 일반 배포 형태 | 도메인·HTTPS·systemd [배포 구성](docs/ticketsignal/implementation-details.md#배포-구성-미니pc-자체-호스팅), [setup 재현](docs/ticketsignal/reproduction-2026-12-06-setup.md) | 같은 Node 런타임의 `/diary`([운영 조건](docs/diary/diary.md)). 체험은 운영 https://ticket-signal.co.kr/diary/demo, 로컬은 `npm ci → build:node → start:node`만으로 `.env.local` 없이 실행 |
-| ④ 실제 동작 | [101개 테스트 통과(2026-12-06)](docs/evidence/automated-tests-2026-12-06-setup.txt), [121건 목록·HTTP 검사 기록](docs/ticketsignal/reproduction-2026-12-06-setup.md) | [일기](tests/diary.test.mjs)·[AI](tests/diary-ai.test.mjs)·[스몰빌](tests/smallville.test.mjs)·[체험 격리](tests/diary-demo.test.mjs) 테스트 포함 `npm test` 124개 통과, [GitHub Actions](.github/workflows/test.yml)가 매 push·PR마다 `npm test`·`npm run test:node` 자동 실행([첫 실행 성공](https://github.com/tmdguq2002/ticketsignal/actions/runs/47809438269)); [체험 화면](docs/diary/screenshots/demo-diary-desktop.png) |
-| ⑤ 지속가능성 | 매일 수집·실패 재시도·백업·헬스체크를 갖춘 [미니PC 운영](docs/ticketsignal/mini-pc-operations.md). [41일 운영 지표](docs/evidence/usage-metrics-2026-12-07.md): health 점검 성공 99.49%(11,410/11,468), 정기 수집 41/42회 성공, 12-04 네트워크 단절 때 자동 재시도로 4개 예매처 모두 복구 | 원본은 사용자 소유 [Markdown 볼트](docs/diary/diary.md#저장)라 앱과 독립적으로 남음; 30일 연속 기록; 스몰빌은 [변경된 날만 다시 생성](server/node/smallville-build.mjs) |
-| ⑥ 확장성 | [예매처별 수집 함수](server/tickets.mjs), [Node+SQLite / Cloudflare D1·R2 런타임](docs/ticketsignal/implementation-details.md#운영-환경과-로컬의-차이), [새 예매처 추가 가이드](docs/ticketsignal/adding-a-source.md) | [볼트 Markdown·위키링크·태그 그래프](server/node/vault-graph.mjs), [diary/v1 형식](server/diary-format.mjs)이면 어떤 에이전트가 써도 같은 화면에서 회고; 볼트 경로만 바꿔 실제·샘플 볼트를 같은 코드로 읽음, 사용자별 스몰빌 설정은 [볼트별 canon.json](tests/smallville-canon.test.mjs) |
-| ⑦ 도메인 지식 | 선예매·일반예매 분리, 판매 회차를 보존하는 [공연 통합](docs/ticketsignal/validation-grouping.md), [72시간 경계 검증](docs/ticketsignal/validation-sorting.md) | [회고 방법론](docs/diary/methodology.md#2-회고-방법론): 다섯 섹션(사실·감정·교훈·행동), 전날 '내일 할 일'에서 시작하는 질문, 위키링크·태그 연결, 장소·인물·장면 재구성; [Obsidian frontmatter·기존 섹션 보존](docs/diary/diary.md#저장) |
-| ⑧ 에이전트 활용 | [Codex 작업 기록](docs/agents/agent-work-log.md), [Paseo 역할 프로필·QA 재작업 사례](docs/agents/paseo-team.md) | **서비스 자체가 에이전트 협업**: [Claude CLI와 피클AI의 대화](#두-에이전트가-대화로-쓰는-일기)로 일기를 씀. 개발은 [Architect 설계와 Backend·Frontend 분담](docs/diary/demo-mode-design.md#12-작업-분할), [PM·QA 승인 흐름](docs/agents/paseo-team.md#운영-흐름) |
-| ⑨ 유용성 | 4개 예매처의 공연 121건을 한 화면에서 비교하고, 오픈 알림부터 해지까지 한 흐름으로 제공([해지 기능](docs/ticketsignal/feedback-unsubscribe.md)). [운영 지표](docs/evidence/usage-metrics-2026-12-07.md): 41일 운영, 페이지 조회 845회(5xx 0), 하루 평균 요청 24(첫 주)→67(12-05~12-07, 3일 평균)로 증가, 상세 열람·예매처 이동·알림 신청·해지 기능이 실제로 사용됨 | **직접 쓰지 않아도 매일 기록이 쌓임**: 대화는 에이전트끼리 하고 사람은 저장 승인만 함. 그 결과 30일 연속 기록(2026-11-07~12-06, [지표](docs/evidence/usage-metrics-2026-12-07.md#5-diary-트랙)). 기록은 일기 책·노트 우주·스몰빌에서 회고 자산이 되고, 쌓인 일기는 다시 에이전트가 질문할 때 쓰는 개인 맥락이 됨. 채점자는 로그인 없이 [체험](#로그인-없는-읽기-전용-체험) 가능 |
+| 실현가능성 | **한 달 추가 비용 약 1,333원**(도메인만, 기존 미니PC·Resend 무료 구간·기존 구독 사용), 예매처 4곳의 공개 오픈 공지만 읽고 로그인 불필요, 필요한 권한 목록([운영 조건·비용](docs/ticketsignal/operations-cost.md)). 실데이터·실계정으로 [41일 운영](docs/ticketsignal/operations-cost.md#4-반복-실행과-장애-복구)(2026-10-28~), [실제 알림 수신 검증](docs/ticketsignal/email-alerts-live.md)(Gmail 발송 경로) | 기존 Claude 구독으로 추가 비용 0원, 사용자 본인 볼트만 읽음. 실제 운영 30일 연속 기록([지표](docs/evidence/usage-metrics-2026-12-07.md#5-diary-트랙)); 로그인·볼트·claude CLI 없이 도는 [읽기 전용 체험](server/node/diary-demo.mjs) |
+| 실제 동작 | 공개 운영 https://ticket-signal.co.kr, [`npm test` 124개 통과](#예상-결과)와 [GitHub Actions](.github/workflows/test.yml) 매 push·PR 자동 실행([첫 실행 성공](https://github.com/tmdguq2002/ticketsignal/actions/runs/47809438269)), [공연 통합](docs/ticketsignal/validation-grouping.md)·[필터·정렬](docs/ticketsignal/validation-sorting.md) 검증, [setup 재현 기록](docs/ticketsignal/reproduction-2026-12-06-setup.md) | 체험 https://ticket-signal.co.kr/diary/demo, [일기](tests/diary.test.mjs)·[AI](tests/diary-ai.test.mjs)·[스몰빌](tests/smallville.test.mjs)·[체험 격리](tests/diary-demo.test.mjs) 테스트, 실제 [대화·저장 화면](docs/diary/methodology.md#증거-claude-cli와-피클ai의-대화-화면) |
+| 지속가능성 | systemd 타이머로 매일 수집·매시 재시도·알림·백업·5분 점검, 웹 서버 자동 재시작. 41일간 health 99.49%(11,410/11,468), 정기 수집 41/42회. **실제 장애 복구 기록**: 12-04 네트워크 단절 → 재시도 4회 → 10:45 4곳 모두 자동 복구([타임라인·복구 절차](docs/ticketsignal/operations-cost.md#4-반복-실행과-장애-복구)) | 원본은 사용자 소유 [Markdown 볼트](docs/diary/diary.md#저장), 매일 반복 기록 30일 연속, 스몰빌은 [변경된 날만 다시 생성](server/node/smallville-build.mjs) |
+| 확장성 | 예매처 추가를 문서로 떼어 낸 [템플릿 가이드](docs/ticketsignal/adding-a-source.md), [Node+SQLite / Cloudflare D1·R2 런타임](docs/ticketsignal/implementation-details.md#운영-환경과-로컬의-차이), 코드에 정한 [한계 수치](docs/ticketsignal/operations-cost.md#5-한계-수치코드에-정해-둔-값)(요청 18초·수집 3분, IP당 분당 180/30회, 메일 하루 90·월 2,700통) | **두 번째 사용자 사례**: 같은 코드가 가상 인물의 [샘플 볼트](examples/sample-vault/)를 읽어 체험으로 운영. [diary/v1 형식](server/diary-format.mjs)이면 어떤 에이전트가 써도 같은 화면에서 회고, 사용자별 스몰빌 설정은 [볼트별 canon.json](tests/smallville-canon.test.mjs) |
+| 도메인 지식 | 선예매·일반예매 분리, 판매 회차 보존, 지역·연도·공연장이 다르면 묶지 않기, 72시간 경계 — 각 규칙이 **없으면 틀리는 반례**와 코드·테스트 위치([도메인 규칙과 반례](docs/ticketsignal/domain-rules.md#1-티켓시그널)) | 전날 '내일 할 일'에서 시작하는 질문, 다섯 섹션 회고 틀, 지어내기 금지 규칙([반례](docs/ticketsignal/domain-rules.md#2-다이어리), [회고 방법론](docs/diary/methodology.md#2-회고-방법론)) |
+| 에이전트 활용 | 개발·운영 관리에서 PM·Architect·Backend·Frontend·QA·DevOps·Data Scientist 역할 분담, **에이전트가 틀린 것을 잡아 복구한 기록**(공개 파일 개인정보 분리, 덮어쓴 운영 빌드 복구 등)([사례](docs/agents/agents-in-operation.md#2-개발운영-관리-역할별-에이전트-팀), [Paseo 팀](docs/agents/paseo-team.md)) | **운영 중 에이전트가 일하는 단계**: 앱의 Claude가 묻고 초안을 쓰고, 피클AI가 사용자 대신 답하고, 사람은 저장을 승인. **사람이 에이전트의 오류를 잡은 운영 사례**: 메일의 학교 시스템 로그인 기록을 보고 일기 초안을 쓴 에이전트가 "예습·복습하러 로그인"이라고 목적을 잘못 추론 → 실제로는 점심 메뉴 확인 → 사용자가 저장 전 확인 단계에서 고침([사례](docs/agents/agents-in-operation.md#1-서비스-운영-중-다이어리)) ([단계·확인 지점](docs/agents/agents-in-operation.md#1-서비스-운영-중-다이어리), [흐름](#두-에이전트가-대화로-쓰는-일기)) |
+| 유용성 | 이전엔 예매처 4곳을 매일 직접 돌며 20~30분 → 한 화면·알림으로, **한 달 약 10~15시간 절감**(사용자 보고 기준). **① 효과** 위 절감 시간, **② 다른 사람 사용** 회사 공연 예매 품앗이 멤버들("매일 일일이 예매처에 들어가던 수고를 덜었다"), **③ 반복 사용** 멤버들이 주 1회 이상 계속 사용(사용자 보고), 보조 근거로 하루 평균 요청 24(첫 주)→67(12-05~12-07, 3일 평균)([이전 방식과 달라진 점](docs/ticketsignal/usefulness.md#1-티켓시그널)) | **직접 쓰지 않아도 매일 기록이 쌓임**: 대화는 에이전트끼리, 사람은 저장 승인만. 30일 연속 기록, 쌓인 일기가 회고 자산이자 다음 질문의 개인 맥락이 됨([달라진 점](docs/ticketsignal/usefulness.md#2-다이어리)). 로그인 없이 [체험](#로그인-없는-읽기-전용-체험) 가능 |
+
+**가산점 항목**
+
+| 항목 | 근거 |
+|---|---|
+| AI로 만든 AX 프로젝트 | 사람이 기획·판단하고 Codex·Claude Code가 구현·검증([협업 기록](docs/agents/agent-work-log.md)). 예매처 확인 업무와 일기 쓰기 자체를 자동화 |
+| 일반 배포 가능 형태 | 도메인·HTTPS·systemd [배포 구성](docs/ticketsignal/implementation-details.md#배포-구성-미니pc-자체-호스팅), README대로 실행([가점 체크리스트](#가점-항목-체크리스트)) |
+| README·LICENSE·.gitignore·.env.example·비밀정보 없음 | [가점 항목 체크리스트](#가점-항목-체크리스트) |
 
 ## 티켓시그널 트랙
 
@@ -240,6 +246,7 @@ node tests/interest-http-check.mjs http://127.0.0.1:4174
 ## 문서 목록
 
 - 실행: [setup·수동 명령](docs/ticketsignal/local-setup.md), [재현 기록](docs/ticketsignal/reproduction.md), [setup 재현 검증](docs/ticketsignal/reproduction-2026-12-06-setup.md)
+- 운영·비용·효과: [운영 조건·비용·복구·한계 수치](docs/ticketsignal/operations-cost.md), [도메인 규칙과 반례](docs/ticketsignal/domain-rules.md), [이전 방식과 달라진 점](docs/ticketsignal/usefulness.md), [에이전트가 맡는 단계](docs/agents/agents-in-operation.md)
 - 설계·구현: [기획 대비 비교](docs/ticketsignal/plan-vs-implementation.md), [구현 상세](docs/ticketsignal/implementation-details.md), [알림](docs/ticketsignal/email-alerts.md), [재시도](docs/ticketsignal/source-retries.md), [예매처 추가](docs/ticketsignal/adding-a-source.md)
 - 피드백: [관심 해제·알림 해지](docs/ticketsignal/feedback-unsubscribe.md), [알림 관리](docs/ticketsignal/subscription-management.md)
 - 검증: [제출용 보고서](docs/ticketsignal/validation-summary.md), [통합](docs/ticketsignal/validation-grouping.md), [정렬](docs/ticketsignal/validation-sorting.md), [실제 메일](docs/ticketsignal/email-alerts-live.md)
